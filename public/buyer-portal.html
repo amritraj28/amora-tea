@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buyer Portal — Amora Tea</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <div class="logo"><span class="brand">AMORA</span><span class="tagline">INDIAN TEA EXPORTS</span></div>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="products.html">Tea Products</a>
+      <a href="buyer-portal.html" class="active">Buyer Portal</a>
+      <a href="exporter-portal.html">Exporter Portal</a>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact Us</a>
+    </nav>
+    <a class="whatsapp-btn" href="https://wa.me/919876543210" target="_blank" rel="noopener">💬 WhatsApp Us</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <h1>Buyer Portal</h1>
+  <p>Tell us what you're looking for and our team will match you with the right supply</p>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="form-card">
+      <form id="buyerForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="b_name">Full Name *</label>
+            <input id="b_name" name="name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="b_company">Company</label>
+            <input id="b_company" name="company" type="text">
+          </div>
+          <div class="field">
+            <label for="b_email">Email *</label>
+            <input id="b_email" name="email" type="email" required>
+          </div>
+          <div class="field">
+            <label for="b_phone">Phone</label>
+            <input id="b_phone" name="phone" type="tel">
+          </div>
+          <div class="field">
+            <label for="b_variety">Tea Variety *</label>
+            <select id="b_variety" name="variety" required>
+              <option value="">Select variety</option>
+              <option>Assam Tea</option>
+              <option>Darjeeling Tea</option>
+              <option>CTC Tea</option>
+              <option>Dust Tea</option>
+              <option>Orthodox Tea</option>
+              <option>Other / Custom blend</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="b_qty">Quantity (kg) *</label>
+            <input id="b_qty" name="quantity_kg" type="number" min="1" required>
+          </div>
+          <div class="field">
+            <label for="b_port">Destination Port</label>
+            <input id="b_port" name="destination_port" type="text" placeholder="e.g. Hamburg, Germany">
+          </div>
+          <div class="field">
+            <label for="b_pack">Packaging Preference</label>
+            <input id="b_pack" name="packaging" type="text" placeholder="e.g. 25kg sacks, retail pouches">
+          </div>
+          <div class="field full">
+            <label for="b_notes">Additional Notes</label>
+            <textarea id="b_notes" name="notes" placeholder="Target price, delivery timeline, certifications needed, etc."></textarea>
+          </div>
+        </div>
+        <div style="margin-top:20px;">
+          <button type="submit" class="btn btn-dark">Submit Enquiry</button>
+        </div>
+        <div class="form-msg"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-wrap">
+    <div class="logo"><span class="brand" style="font-size:20px;">AMORA</span></div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="products.html">Tea Products</a>
+      <a href="buyer-portal.html">Buyer Portal</a>
+      <a href="exporter-portal.html">Exporter Portal</a>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact Us</a>
+    </div>
+    <div class="footer-tag">A Taste of India, A Connection to the World.</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>bindForm('buyerForm', 'buyer');</script>
+</body>
+</html>
