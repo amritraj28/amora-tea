@@ -1,76 +1,36 @@
-# Amora Tea — Full Website + Admin Panel
+# Amora Tea
 
-Indian tea export website: public site, backend API, and a protected admin dashboard.
+Node.js + Express website with PostgreSQL-backed enquiries and the first backend foundation for Buyer/Exporter email OTP accounts.
 
-## What's inside
+## Required Render environment variables
 
-```
-amora-tea/
-├── public/              → public website (served at /)
-│   ├── index.html       → Homepage
-│   ├── products.html    → Tea Products
-│   ├── buyer-portal.html    → Buyer enquiry form
-│   ├── exporter-portal.html → Exporter lot-listing form
-│   ├── about.html
-│   ├── contact.html     → Contact form
-│   ├── css/style.css
-│   ├── js/main.js
-│   └── assets/          → images (hero + tea variety photos)
-├── admin/
-│   └── admin.html       → Admin dashboard (served at /admin/admin.html)
-├── data/
-│   └── db.json          → all form submissions get stored here
-├── server.js            → Express server (API + static hosting)
-├── db.js                → tiny JSON file-based data store
-├── package.json
-├── .env                 → ADMIN_KEY is already set here (see below)
-└── .env.example
-```
+- `DATABASE_URL`: Render PostgreSQL **Internal Database URL** (keep private).
+- `ADMIN_KEY`: long random secret for the existing admin API.
+- `RESEND_API_KEY`: API key from Resend for sending email OTPs.
+- `EMAIL_FROM`: sender address on a domain verified in Resend, e.g. `Amora Tea <login@yourdomain.com>`.
 
-## Admin key
+Do not commit real credentials to GitHub or share them in screenshots.
 
-A working admin key is already generated and set in `.env`:
+## Email OTP flow
 
-```
-ADMIN_KEY=Amora-g4ws5Um7aaI4dRYcyPMD-piT
-```
+1. `POST /api/auth/request-otp` with `{ "email", "role": "buyer"|"exporter", "intent": "register"|"login", "name", "company", "country", "phone" }`.
+2. `POST /api/auth/verify-otp` with `{ "email", "otp" }`.
+3. A successful verification returns a bearer token and a safe user profile. Use `Authorization: Bearer <token>` with `GET /api/me`.
 
-Use this exact string to log into the admin dashboard. **Change it before you
-deploy this anywhere public** — just edit the `ADMIN_KEY` value in `.env` and
-restart the server. Never commit `.env` to a public repo.
+OTP is six digits and expires after five minutes. Five incorrect attempts invalidate it. Registration is open; no admin approval is required. Existing deactivated users cannot log in.
 
-## Run it
+## Admin account controls
 
-```bash
-npm install
-npm start
-```
+Use `x-admin-key: <ADMIN_KEY>`:
+- `GET /api/admin/users` (optional `?role=buyer` or `?role=exporter`)
+- `PATCH /api/admin/users/:id/status` with `{ "status": "deactivated" }` or `{ "status": "active" }`
 
-Then open:
+The Admin UI still needs its user-management screen; these endpoints are the backend foundation only.
 
-- Public site: http://localhost:3000
-- Admin dashboard: http://localhost:3000/admin/admin.html
-  (log in with the `ADMIN_KEY` above)
+## Database
 
-Server runs on port 3000 by default (change `PORT` in `.env` if needed).
+On startup, the app creates the required PostgreSQL tables automatically. The database layer no longer writes to a local JSON file. Existing JSON records are not automatically migrated by this change; back up/export any records before switching storage.
 
-## How it works
+## Important
 
-- `contact.html`, `buyer-portal.html`, and `exporter-portal.html` each have a
-  form that POSTs JSON to `/api/contact`, `/api/buyer`, or `/api/exporter`.
-- Submissions are saved to `data/db.json` under `contact` / `buyer` / `exporter`,
-  each with an auto-generated `id`, `created_at` timestamp, and `status: "new"`.
-- The admin dashboard (`admin/admin.html`) calls:
-  - `GET /api/admin/:type` to list rows (requires `x-admin-key` header)
-  - `PATCH /api/admin/:type/:id` to update a row's status (`new` / `contacted` / `closed`)
-- If `ADMIN_KEY` isn't set, the admin API returns `503` and the dashboard shows
-  the login screen with an error — it never silently lets anyone in.
-- The admin key is checked server-side only (`server.js`); the dashboard just
-  sends whatever you type as a request header, it has no key baked in.
-
-## Notes
-
-- Storage is a flat JSON file (`data/db.json`) — fine for getting started or
-  low volume. For production-scale traffic, swap `db.js` for a real database
-  (Postgres, MySQL, etc.) without touching the frontend or admin panel.
-- `node_modules` is **not** included in this zip — run `npm install` first.
+Configure and test Resend before expecting OTP emails. Resend generally requires sender-domain verification for production sending. Do not expose `DATABASE_URL`, `ADMIN_KEY`, or `RESEND_API_KEY` in browser code.
