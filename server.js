@@ -3,6 +3,7 @@ require('dotenv').config();
 const path=require('path');
 const express=require('express');
 const crypto=require('crypto');
+const nodemailer=require('nodemailer');
 const db=require('./db');
 const app=express();
 const PORT=process.env.PORT||3000;
@@ -23,9 +24,20 @@ function hash(v){return crypto.createHash('sha256').update(v).digest('hex');}
 function makeToken(){return crypto.randomBytes(32).toString('hex');}
 function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||''));}
 async function sendOtpEmail(email,otp){
- if(!process.env.RESEND_API_KEY||!process.env.EMAIL_FROM) throw new Error('Email service is not configured. Add RESEND_API_KEY and EMAIL_FROM in Render.');
- const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[email],subject:'Your Amora Tea verification code',html:`<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#183b2b"><h2>AMORA TEA</h2><p>Your email verification code is:</p><div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:16px;background:#f4f1e8;text-align:center">${otp}</div><p>This code expires in 5 minutes. Do not share it with anyone.</p><p>If you did not request this code, you can ignore this email.</p></div>`})});
- if(!response.ok){const t=await response.text();throw new Error(`Email provider error: ${t.slice(0,250)}`);}
+ const user=process.env.MY_EMAIL;
+ const pass=String(process.env.MY_EMAIL_PASS||'').replace(/\s+/g,'');
+ if(!user||!pass) throw new Error('Gmail is not configured. Add MY_EMAIL and MY_EMAIL_PASS in Render Environment.');
+ const transporter=nodemailer.createTransport({
+  service:'gmail',
+  auth:{user,pass}
+ });
+ await transporter.sendMail({
+  from:`Amora Tea <${user}>`,
+  to:email,
+  subject:'Your Amora Tea verification code',
+  text:`Your Amora Tea verification code is ${otp}. It expires in 5 minutes. Do not share this code with anyone.`,
+  html:`<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#183b2b"><h2>AMORA TEA</h2><p>Your email verification code is:</p><div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:16px;background:#f4f1e8;text-align:center">${otp}</div><p>This code expires in 5 minutes. Do not share it with anyone.</p><p>If you did not request this code, you can ignore this email.</p></div>`
+ });
 }
 
 // Public enquiry forms
