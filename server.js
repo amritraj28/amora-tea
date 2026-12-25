@@ -459,7 +459,7 @@ app.patch('/api/admin/:type/:id', requireAdmin, async (req, res) => {
 (async () => {
   try {
     await db.init();
-    app.listen(PORT, () => {
+    app.listen(PORT,  '0.0.0.0',() => {
       console.log(`Amora Tea server running on port ${PORT}`);
     });
   } catch (e) {
