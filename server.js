@@ -402,81 +402,56 @@ app.get('/api/me', requireUser, (req, res) => {
   });
 });
 
-// Admin: legacy enquiries + account management
-app.get('/api/admin/:type', requireAdmin, async (req, res) => {
-  try {
-    if (!TYPES[req.params.type]) {
-      return res.status(404).json({ ok: false, error: 'Unknown record type.' });
-    }
 
-    res.json({
-      ok: true,
-      rows: await db.listRows(req.params.type)
-    });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ ok: false, error: 'Unable to load records.' });
-  }
-});
-
-app.patch('/api/admin/:type/:id', requireAdmin, async (req, res) => {
-  try {
-    if (!TYPES[req.params.type]) {
-      return res.status(404).json({ ok: false, error: 'Unknown record type.' });
-    }
-
-    const status = req.body?.status;
-
-    if (!['new', 'contacted', 'closed'].includes(status)) {
-      return res.status(400).json({ ok: false, error: 'Invalid status value.' });
-    }
-
-    const row = await db.updateRow(req.params.type, req.params.id, { status });
-
-    if (!row) {
-      return res.status(404).json({ ok: false, error: 'Record not found.' });
-    }
-
-    res.json({ ok: true, row });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ ok: false, error: 'Unable to update record.' });
-  }
-});
-
+// Admin: account management routes FIRST
 app.get('/api/admin/users', requireAdmin, async (req, res) => {
   try {
-    res.json({
-      ok: true,
-      users: await db.listUsers(req.query.role)
-    });
-  } catch (e) {
+    res.json({ok:true, users:await db.listUsers(req.query.role)});
+  } catch(e) {
     console.error(e);
-    res.status(500).json({ ok: false, error: 'Unable to load users.' });
+    res.status(500).json({ok:false,error:'Unable to load users.'});
   }
 });
 
 app.patch('/api/admin/users/:id/status', requireAdmin, async (req, res) => {
   try {
     const status = req.body?.status;
-
-    if (!['active', 'deactivated'].includes(status)) {
-      return res.status(400).json({
-        ok: false,
-        error: 'Status must be active or deactivated.'
-      });
-    }
-
-    const user = await db.deactivateUser(req.params.id, status);
-
-    if (!user) {
-      return res.status(404).json({ ok: false, error: 'User not found.' });
-    }
-
-    res.json({ ok: true, user });
-  } catch (e) {
+    if (!['active','deactivated'].includes(status))
+      return res.status(400).json({ok:false,error:'Status must be active or deactivated.'});
+    const user = await db.deactivateUser(req.params.id,status);
+    if (!user) return res.status(404).json({ok:false,error:'User not found.'});
+    res.json({ok:true,user});
+  } catch(e) {
     console.error(e);
-    res.status(500).json({ ok: false, error: 'Unable to update account.' });
+    res.status(500).json({ok:false,error:'Unable to update account.'});
+  }
+});
+
+// General record routes AFTER users routes
+app.get('/api/admin/:type', requireAdmin, async (req, res) => {
+  try {
+    if (!TYPES[req.params.type])
+      return res.status(404).json({ok:false,error:'Unknown record type.'});
+    res.json({ok:true,rows:await db.listRows(req.params.type)});
+  } catch(e) {
+    console.error(e);
+    res.status(500).json({ok:false,error:'Unable to load records.'});
+  }
+});
+
+app.patch('/api/admin/:type/:id', requireAdmin, async (req, res) => {
+  try {
+    if (!TYPES[req.params.type])
+      return res.status(404).json({ok:false,error:'Unknown record type.'});
+    const status = req.body?.status;
+    if (!['new','contacted','closed'].includes(status))
+      return res.status(400).json({ok:false,error:'Invalid status value.'});
+    const row = await db.updateRow(req.params.type,req.params.id,{status});
+    if (!row) return res.status(404).json({ok:false,error:'Record not found.'});
+    res.json({ok:true,row});
+  } catch(e) {
+    console.error(e);
+    res.status(500).json({ok:false,error:'Unable to update record.'});
   }
 });
 
