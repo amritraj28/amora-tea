@@ -1,7 +1,8 @@
+
 {
   "name": "amora-tea",
   "version": "1.0.0",
-  "description": "Amora Tea \u2014 Indian Tea Exports website with public site, API server, and admin panel",
+  "description": "Amora Tea — Indian Tea Exports website with public site, API server, and admin panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -11,7 +12,9 @@
     "express": "^4.19.2",
     "dotenv": "^16.4.5",
     "pg": "^8.13.1",
-    "nodemailer": "^6.9.16"
+    "nodemailer": "^6.9.16",
+    "cloudinary": "^2.5.1",
+    "multer": "^2.0.2"
   },
   "engines": {
     "node": ">=18.0.0"
