@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,12 +6,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tea Products — Amora Tea</title>
 <link rel="stylesheet" href="css/style.css">
+
+<style>
+:root {
+  --forest: #102719;
+  --forest2: #193b2a;
+  --gold: #d9b66b;
+  --cream: #f7f3e9;
+  --muted: #667267;
+}
+
+body {
+  background: var(--cream);
+}
+
+.page-hero {
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(217,182,107,.16), transparent 40%),
+    radial-gradient(ellipse at 85% 80%, rgba(60,110,75,.22), transparent 40%),
+    linear-gradient(135deg, #0c2014, #193b2a);
+  color: white;
+  text-align: center;
+  padding: 85px 20px 90px;
+}
+
+.page-hero h1 {
+  color: var(--gold);
+  font-size: clamp(34px, 5vw, 48px);
+  margin-bottom: 14px;
+}
+
+.page-hero p {
+  color: #e2e7df;
+  font-size: 16px;
+}
+
+.products-section {
+  padding: 65px 20px 85px;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(217,182,107,.10), transparent 28%),
+    radial-gradient(circle at 90% 80%, rgba(40,90,55,.08), transparent 30%),
+    var(--cream);
+}
+
+.products-heading {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.products-heading h2 {
+  color: var(--forest);
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.products-heading p {
+  color: var(--muted);
+}
+
+.dynamic-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 26px;
+}
+
+.dynamic-product-card {
+  background: white;
+  border-radius: 17px;
+  overflow: hidden;
+  border: 1px solid #e7dfce;
+  box-shadow: 0 8px 25px rgba(18,40,25,.07);
+  transition: transform .25s, box-shadow .25s;
+}
+
+.dynamic-product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 32px rgba(18,40,25,.13);
+}
+
+.product-image {
+  width: 100%;
+  height: 205px;
+  object-fit: cover;
+  display: block;
+  background: linear-gradient(135deg, #193b2a, #d9b66b);
+}
+
+.product-image-placeholder {
+  height: 205px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #193b2a, #315c3e);
+  color: var(--gold);
+  font-size: 48px;
+}
+
+.product-details {
+  padding: 21px;
+}
+
+.product-category {
+  color: #9a7837;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 9px;
+}
+
+.product-details h3 {
+  color: var(--forest);
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.product-description {
+  color: #69746b;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 15px;
+}
+
+.product-meta {
+  border-top: 1px solid #eee8dc;
+  padding-top: 13px;
+  display: grid;
+  gap: 8px;
+  color: #536056;
+  font-size: 13px;
+}
+
+.product-meta strong {
+  color: var(--forest);
+}
+
+.product-enquiry {
+  display: inline-block;
+  margin-top: 19px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  background: var(--forest);
+  color: white;
+  padding: 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background .2s;
+}
+
+.product-enquiry:hover {
+  background: #285238;
+}
+
+.product-state {
+  text-align: center;
+  padding: 45px 20px;
+  background: white;
+  border: 1px solid #e8dfce;
+  border-radius: 15px;
+  color: var(--muted);
+  grid-column: 1 / -1;
+}
+
+.product-state h3 {
+  color: var(--forest);
+  margin-bottom: 10px;
+}
+
+.bulk-section {
+  padding: 65px 20px 75px;
+  background: #fffdf8;
+}
+
+.bulk-section .section-head h2 {
+  color: var(--forest);
+}
+
+@media(max-width:600px) {
+  .page-hero {
+    padding: 65px 18px;
+  }
+  .products-section {
+    padding: 45px 16px 60px;
+  }
+  .dynamic-product-grid {
+    gap: 19px;
+  }
+}
+</style>
 </head>
+
 <body>
 
 <header class="site-header">
   <div class="nav-wrap">
-    <div class="logo"><span class="brand">AMORA</span><span class="tagline">INDIAN TEA EXPORTS</span></div>
+    <div class="logo">
+      <span class="brand">AMORA</span>
+      <span class="tagline">INDIAN TEA EXPORTS</span>
+    </div>
+
     <nav class="main-nav">
       <a href="index.html">Home</a>
       <a href="products.html" class="active">Tea Products</a>
@@ -18,83 +214,212 @@
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact Us</a>
     </nav>
-    <a class="whatsapp-btn" href="https://wa.me/+919355687806" target="_blank" rel="noopener">💬 WhatsApp Us</a>
+
+    <a class="whatsapp-btn" href="https://wa.me/919355687806"
+       target="_blank" rel="noopener">💬 WhatsApp Us</a>
   </div>
 </header>
 
 <section class="page-hero">
-  <h1>Our Tea Varieties</h1>
-  <p>Discover a rich range of Indian teas, sourced and graded with care</p>
+  <h1>Our Tea Collection</h1>
+  <p>Discover premium Indian teas, carefully sourced for global markets.</p>
 </section>
 
-<section class="section">
+<section class="products-section">
   <div class="container">
-    <div class="tea-grid">
-      <div class="tea-card">
-        <img src="assets/tea-assam.jpg" alt="Assam Tea">
-        <div class="label">Assam Tea</div>
-        <div class="sub">Bold & Strong</div>
-      </div>
-      <div class="tea-card">
-        <img src="assets/tea-darjeeling.jpg" alt="Darjeeling Tea">
-        <div class="label">Darjeeling Tea</div>
-        <div class="sub">Elegant & Aromatic</div>
-      </div>
-      <div class="tea-card">
-        <img src="assets/tea-ctc.jpg" alt="CTC Tea">
-        <div class="label">CTC Tea</div>
-        <div class="sub">Strong & Refreshing</div>
-      </div>
-      <div class="tea-card">
-        <img src="assets/tea-dust.jpg" alt="Dust Tea">
-        <div class="label">Dust Tea</div>
-        <div class="sub">Smooth & Flavorful</div>
-      </div>
-      <div class="tea-card">
-        <img src="assets/tea-orthodox.jpg" alt="Orthodox Tea">
-        <div class="label">Orthodox Tea</div>
-        <div class="sub">Premium Quality</div>
+
+    <div class="products-heading">
+      <h2>Available Tea Products</h2>
+      <p>Explore our currently listed products for export.</p>
+    </div>
+
+    <div id="productsGrid" class="dynamic-product-grid">
+      <div class="product-state">
+        <h3>Loading Products...</h3>
+        Please wait while we load our tea collection.
       </div>
     </div>
+
   </div>
 </section>
 
-<section class="section" style="padding-top:0;">
+<section class="section bulk-section">
   <div class="container">
+
     <div class="section-head">
-      <h2>Available in Bulk</h2>
-      <p>All varieties are available for export in customizable packaging and quantities.</p>
+      <h2>Export Solutions</h2>
+      <p>Flexible sourcing and packaging solutions for international buyers.</p>
     </div>
+
     <div class="card-grid">
       <div class="info-card">
         <h3>Flexible Packaging</h3>
-        <p>From 25kg sacks to custom branded retail packaging for your market.</p>
+        <p>From bulk sacks to customized packaging solutions for your market.</p>
       </div>
+
       <div class="info-card">
         <h3>Quality Grading</h3>
-        <p>Every lot is graded and sampled before dispatch, with certificates on request.</p>
+        <p>Tea varieties sourced and graded to meet buyer requirements.</p>
       </div>
+
       <div class="info-card">
-        <h3>Custom Blends</h3>
-        <p>Tell us your target cup profile — we'll help source or blend the right match.</p>
+        <h3>Custom Requirements</h3>
+        <p>Share your requirements and let us help you find the right tea.</p>
       </div>
     </div>
-    <div class="center"><a href="buyer-portal.html" class="btn btn-dark">Submit a Buyer Enquiry →</a></div>
+
+    <div class="center">
+      <a href="buyer-portal.html" class="btn btn-dark">
+        Submit a Buyer Enquiry →
+      </a>
+    </div>
+
   </div>
 </section>
 
 <footer class="site-footer">
   <div class="container footer-wrap">
-    <div class="logo"><span class="brand" style="font-size:20px;">AMORA</span></div>
+
+    <div class="logo">
+      <span class="brand" style="font-size:20px;">AMORA</span>
+    </div>
+
     <div class="footer-links">
       <a href="index.html">Home</a>
       <a href="products.html">Tea Products</a>
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact Us</a>
     </div>
-    <div class="footer-tag">A Taste of India, A Connection to the World.</div>
+
+    <div class="footer-tag">
+      A Taste of India, A Connection to the World.
+    </div>
+
   </div>
 </footer>
+
+<script>
+const grid = document.getElementById('productsGrid');
+
+function addText(parent, tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value || '';
+  parent.appendChild(element);
+  return element;
+}
+
+function renderProducts(products) {
+  grid.replaceChildren();
+
+  if (!Array.isArray(products) || products.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'product-state';
+    addText(empty, 'h3', '', 'Our Collection Is Growing');
+    addText(empty, 'p', '', 'New tea products will appear here soon.');
+    grid.appendChild(empty);
+    return;
+  }
+
+  products.forEach(product => {
+    const card = document.createElement('article');
+    card.className = 'dynamic-product-card';
+
+    const imageUrl = product.image_url || product.imageUrl || '';
+
+    if (imageUrl) {
+      const img = document.createElement('img');
+      img.className = 'product-image';
+      img.alt = product.product_name || 'Amora Tea Product';
+      img.src = imageUrl;
+      img.onerror = () => {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'product-image-placeholder';
+        placeholder.textContent = '🍃';
+        img.replaceWith(placeholder);
+      };
+      card.appendChild(img);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'product-image-placeholder';
+      placeholder.textContent = '🍃';
+      card.appendChild(placeholder);
+    }
+
+    const details = document.createElement('div');
+    details.className = 'product-details';
+
+    addText(details, 'div', 'product-category', product.category || 'Indian Tea');
+    addText(details, 'h3', '', product.product_name || product.name || 'Tea Product');
+
+    if (product.description) {
+      addText(details, 'p', 'product-description', product.description);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'product-meta';
+
+    if (product.origin) {
+      const origin = document.createElement('div');
+      origin.innerHTML = '<strong>Origin:</strong> ';
+      origin.appendChild(document.createTextNode(product.origin));
+      meta.appendChild(origin);
+    }
+
+    if (product.packaging) {
+      const packaging = document.createElement('div');
+      packaging.innerHTML = '<strong>Packaging:</strong> ';
+      packaging.appendChild(document.createTextNode(product.packaging));
+      meta.appendChild(packaging);
+    }
+
+    if (product.moq) {
+      const moq = document.createElement('div');
+      moq.innerHTML = '<strong>MOQ:</strong> ';
+      moq.appendChild(document.createTextNode(product.moq));
+      meta.appendChild(moq);
+    }
+
+    if (product.specifications) {
+      addText(details, 'p', 'product-description', product.specifications);
+    }
+
+    details.appendChild(meta);
+
+    const enquiry = document.createElement('a');
+    enquiry.className = 'product-enquiry';
+    enquiry.href = 'buyer-portal.html?product=' +
+      encodeURIComponent(product.product_name || product.name || '');
+    enquiry.textContent = 'Enquire About This Product →';
+
+    details.appendChild(enquiry);
+    card.appendChild(details);
+    grid.appendChild(card);
+  });
+}
+
+async function loadProducts() {
+  try {
+    const response = await fetch('/api/products');
+    if (!response.ok) throw new Error('Unable to load products');
+
+    const result = await response.json();
+    renderProducts(result.products || []);
+
+  } catch (error) {
+    console.error('Product loading error:', error);
+    grid.replaceChildren();
+
+    const errorBox = document.createElement('div');
+    errorBox.className = 'product-state';
+    addText(errorBox, 'h3', '', 'Products temporarily unavailable');
+    addText(errorBox, 'p', '', 'Please refresh the page or try again later.');
+    grid.appendChild(errorBox);
+  }
+}
+
+loadProducts();
+</script>
 
 <script src="js/main.js"></script>
 </body>
