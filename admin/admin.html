@@ -1,6 +1,705 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Amora Tea | Admin Dashboard</title><link rel="stylesheet" href="../public/css/dashboard.css"><style>
-body{background:var(--cream)}.admin-head{background:var(--forest);color:white;padding:17px 4vw;display:flex;align-items:center;justify-content:space-between}.admin-head b{font:600 22px Georgia;color:var(--gold);letter-spacing:1px}.admin-head small{display:block;font-size:9px;letter-spacing:2px;color:#d6dfd5}.admin-main{max-width:1450px;margin:auto;padding:30px 4vw}.login-card{max-width:390px;margin:70px auto;background:var(--paper);padding:28px;border-radius:12px;box-shadow:var(--shadow)}.login-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;margin:8px 0 15px}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}.admin-tabs button{padding:10px 16px;border:1px solid #d5d7cc;background:#fffdf8;border-radius:7px;cursor:pointer;font-size:12px}.admin-tabs button.active{background:var(--forest);color:var(--gold);border-color:var(--forest)}.admin-table-wrap{overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}.admin-table{border-collapse:collapse;width:100%;font-size:12px}.admin-table th,.admin-table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}.admin-table th{font-size:10px;color:#6d786d;text-transform:uppercase;letter-spacing:.6px}.admin-table select{padding:7px;border:1px solid var(--line);border-radius:5px;background:white}.admin-table button{border:0;border-radius:5px;padding:7px 10px;background:#e8eee8;color:#28563b;cursor:pointer}.err{color:#a13b2e;font-size:12px;min-height:20px}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:15px}.admin-top h1{font:600 30px 'Playfair Display',serif;margin:5px 0}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.admin-stats .stat-card strong{font-size:25px}.status-active{color:#28734a;font-weight:700}.status-deactivated{color:#a13b2e;font-weight:700}@media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-main{padding:22px 14px}.admin-top{align-items:flex-start;flex-direction:column}}
-</style></head><body><header class="admin-head"><div><b>AMORA ADMIN</b><small>MARKETPLACE CONTROL CENTRE</small></div><button id="logout" class="outline-btn" hidden>Log out</button></header><main class="admin-main"><form id="login" class="login-card"><h2>Admin sign in</h2><p class="muted">Enter your private admin key to manage the marketplace.</p><label for="key">Admin key</label><input id="key" type="password" autocomplete="current-password" required><button class="primary-btn" type="submit">Open dashboard</button><div id="loginErr" class="err"></div></form><section id="dash" hidden><div class="admin-top"><div><span class="eyebrow">CONTROL CENTRE</span><h1>Marketplace Overview</h1><p class="muted">Manage enquiries, accounts and platform activity.</p></div><button class="outline-btn" id="refresh">↻ Refresh data</button></div><div class="admin-stats"><article class="stat-card"><small>Buyer accounts</small><strong id="buyerCount">—</strong><span>Registered buyers</span></article><article class="stat-card"><small>Exporter accounts</small><strong id="exporterCount">—</strong><span>Registered exporters</span></article><article class="stat-card"><small>Buyer enquiries</small><strong id="enquiryCount">—</strong><span>Submitted enquiries</span></article><article class="stat-card"><small>Contact messages</small><strong id="contactCount">—</strong><span>Website messages</span></article></div><div class="admin-tabs" id="tabs"></div><p class="muted" id="count"></p><div class="admin-table-wrap"><table class="admin-table" id="table"></table></div></section></main>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Amora Tea | Admin Control Centre</title>
+<link rel="stylesheet" href="../public/css/dashboard.css">
+<style>
+:root{
+  --forest:#102b20;--forest2:#183c2c;--gold:#c6a45b;
+  --cream:#f5f3ec;--paper:#fffefa;--ink:#26352b;
+  --muted:#7b857c;--line:#e7e6dc;--green:#28734a;
+  --red:#a13b2e;--shadow:0 8px 28px rgba(20,45,30,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.admin-head{height:76px;background:var(--forest);color:white;padding:0 5%;display:flex;align-items:center;justify-content:space-between}
+.brand{font:600 25px Georgia;color:var(--gold);letter-spacing:2px}
+.brand small{display:block;font:9px Arial;letter-spacing:3px;color:#d5dfd5;margin-top:5px}
+.head-right{display:flex;align-items:center;gap:15px}
+.head-label{font-size:11px;color:#d4dfd5}
+.main{max-width:1500px;margin:auto;padding:34px 5% 70px}
+.login-card{max-width:410px;margin:90px auto;background:var(--paper);padding:35px;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.login-card h2{font:28px Georgia;margin:0 0 10px}
+.login-card p{font-size:13px;color:var(--muted);line-height:1.6}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:90px;resize:vertical}
+.btn{border:0;border-radius:7px;padding:11px 16px;font-size:12px;font-weight:700}
+.btn-primary{background:var(--forest);color:white}
+.btn-primary:hover{background:var(--forest2)}
+.btn-gold{background:var(--gold);color:var(--forest)}
+.btn-light{background:#edf1eb;color:var(--forest)}
+.btn-danger{background:#f9e9e6;color:var(--red)}
+.btn-outline{border:1px solid #607366;background:transparent;color:white;padding:9px 14px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--red);font-size:12px;min-height:20px;margin-top:9px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:bold}
+h1{font:600 34px Georgia;margin:8px 0}
+.subtitle{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:25px 0}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:19px;box-shadow:var(--shadow)}
+.stat small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat strong{display:block;font:600 29px Georgia;color:var(--forest);margin:12px 0 5px}
+.stat span{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:27px 0 20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--paper);color:#566358;border-radius:7px;padding:11px 15px;font-size:12px}
+.tab.active{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:21px;box-shadow:var(--shadow)}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}
+.panel-top h2{font:23px Georgia;margin:0}
+.panel-top p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:650px}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#f5f4ed;color:#748075;font-size:10px;text-transform:uppercase;letter-spacing:.7px;white-space:nowrap}
+td{color:#465348}
+tbody tr:hover{background:#faf9f3}
+.empty{text-align:center!important;padding:35px!important;color:var(--muted)}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:bold;background:#eaf2e9;color:var(--green)}
+.status.inactive,.status.deactivated{background:#f8e9e6;color:var(--red)}
+.status.new{background:#fff3d9;color:#936d22}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:7px 10px;font-size:10px}
+.category-bar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 20px}
+.category-chip{padding:8px 11px;border:1px solid var(--line);background:white;color:#526052;border-radius:20px;font-size:10px}
+.category-chip.active{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.product-form{display:none;background:#f7f6ef;border:1px solid var(--line);border-radius:11px;padding:20px;margin-bottom:20px}
+.product-form.show{display:block}
+.product-form h3{font:21px Georgia;margin:0 0 14px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.product-name{font-weight:700;color:var(--forest)}
+.product-category{font-size:10px;color:var(--muted);margin-top:4px}
+.search{max-width:260px}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){
+ .admin-head{padding:0 16px;height:68px}
+ .brand{font-size:20px}
+ .head-label{display:none}
+ .main{padding:25px 14px 50px}
+ h1{font-size:27px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+ .stat{padding:14px}
+ .stat strong{font-size:24px}
+ .panel{padding:14px}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .top{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+<header class="admin-head">
+  <div class="brand">AMORA TEA
+    <small>ADMIN CONTROL CENTRE</small>
+  </div>
+  <div class="head-right">
+    <span class="head-label">MARKETPLACE MANAGEMENT</span>
+    <button id="logout" class="btn-outline" hidden>Log out</button>
+  </div>
+</header>
+
+<main class="main">
+
+<form id="login" class="login-card">
+  <span class="eyebrow">PRIVATE ADMIN ACCESS</span>
+  <h2>Welcome Back</h2>
+  <p>Sign in to manage Amora Tea's marketplace, products and enquiries.</p>
+  <label for="key">Admin Key</label>
+  <input id="key" type="password" autocomplete="current-password" placeholder="Enter your admin key" required>
+  <button class="btn btn-primary" type="submit" style="width:100%;margin-top:12px">Open Dashboard →</button>
+  <div id="loginErr" class="err"></div>
+</form>
+
+<section id="dash" hidden>
+
+  <div class="top">
+    <div>
+      <span class="eyebrow">MARKETPLACE CONTROL CENTRE</span>
+      <h1>Dashboard Overview</h1>
+      <p class="subtitle">Manage your products, buyers, exporters and enquiries.</p>
+    </div>
+    <button class="btn btn-primary" id="refresh">↻ Refresh Data</button>
+  </div>
+
+  <div class="stats">
+    <article class="stat">
+      <small>Buyer Accounts</small>
+      <strong id="buyerCount">—</strong>
+      <span>Registered buyers</span>
+    </article>
+    <article class="stat">
+      <small>Exporter Accounts</small>
+      <strong id="exporterCount">—</strong>
+      <span>Registered exporters</span>
+    </article>
+    <article class="stat">
+      <small>Listed Products</small>
+      <strong id="productCount">—</strong>
+      <span>All product listings</span>
+    </article>
+    <article class="stat">
+      <small>Buyer Enquiries</small>
+      <strong id="enquiryCount">—</strong>
+      <span>Submitted enquiries</span>
+    </article>
+    <article class="stat">
+      <small>Contact Messages</small>
+      <strong id="contactCount">—</strong>
+      <span>Website messages</span>
+    </article>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="panel">
+    <div class="panel-top">
+      <div>
+        <h2 id="sectionTitle">Overview</h2>
+        <p id="sectionDesc">Manage your marketplace activity.</p>
+      </div>
+      <button id="addProduct" class="btn btn-gold hidden">+ Add New Product</button>
+    </div>
+
+    <!-- PRODUCT FORM -->
+    <div class="product-form" id="productForm">
+      <h3 id="formTitle">Add New Tea Product</h3>
+      <form id="productEditor">
+        <div class="form-grid">
+
+          <div class="full">
+            <label>Tea Category *</label>
+            <select id="pCategory" required></select>
+          </div>
+
+          <div>
+            <label>Product Name *</label>
+            <input id="pName" maxlength="200" required placeholder="e.g. Premium Assam CTC Tea">
+          </div>
+
+          <div>
+            <label>Origin</label>
+            <input id="pOrigin" placeholder="e.g. Assam, India">
+          </div>
+
+          <div class="full">
+            <label>Description</label>
+            <textarea id="pDescription" placeholder="Describe your tea product..."></textarea>
+          </div>
+
+          <div class="full">
+            <label>Specifications</label>
+            <textarea id="pSpecifications" placeholder="Grade, appearance, liquor, flavour, etc."></textarea>
+          </div>
+
+          <div>
+            <label>Packaging</label>
+            <input id="pPackaging" placeholder="e.g. 25 kg bags">
+          </div>
+
+          <div>
+            <label>Minimum Order Quantity (MOQ)</label>
+            <input id="pMoq" placeholder="e.g. 500 kg">
+          </div>
+
+          <div class="full">
+            <label>Product Image URL (HTTPS)</label>
+            <input id="pImage" type="url" placeholder="https://example.com/tea-image.jpg">
+          </div>
+
+          <div id="statusField" class="full hidden">
+            <label>Listing Status</label>
+            <select id="pStatus">
+              <option value="active">Active – Show on website</option>
+              <option value="inactive">Inactive – Hide from website</option>
+            </select>
+          </div>
+
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="saveProduct" type="submit">Save Product</button>
+          <button class="btn btn-light" type="button" id="cancelProduct">Cancel</button>
+        </div>
+        <div id="productErr" class="err"></div>
+      </form>
+    </div>
+
+    <!-- CATEGORY FILTER -->
+    <div id="categoryBar" class="category-bar hidden"></div>
+
+    <!-- SEARCH -->
+    <div style="display:flex;justify-content:flex-end;margin:12px 0">
+      <input id="search" class="search" placeholder="Search records..." type="search">
+    </div>
+
+    <div class="table-wrap">
+      <table id="table"></table>
+    </div>
+    <p class="note" id="tableNote"></p>
+  </section>
+
+</section>
+</main>
+
 <script>
-(function(){var TYPES={contact:{label:'Contact Messages',cols:['created_at','name','company','email','inquiry_type','message','status']},buyer:{label:'Buyer Enquiries',cols:['created_at','name','company','email','phone','variety','quantity_kg','destination_port','notes','status']},exporter:{label:'Exporter Enquiries',cols:['created_at','name','email','phone','estate_name','variety','stock_kg','license_no','status']},users:{label:'User Accounts',cols:['created_at','name','email','role','company','country','status','action']}};var current='users',key='',data={};var $=function(id){return document.getElementById(id)};try{key=sessionStorage.getItem('amoraAdminKey')||''}catch(e){}function api(url,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json','x-admin-key':key},opt.headers||{});return fetch(url,opt).then(async function(r){var b=await r.json().catch(function(){return {}});if(!r.ok)throw Error(b.error||'Request failed');return b})}function showLogin(msg){$('login').hidden=false;$('dash').hidden=true;$('logout').hidden=true;$('loginErr').textContent=msg||''}function showDash(){$('login').hidden=true;$('dash').hidden=false;$('logout').hidden=false;buildTabs();loadAll()}function buildTabs(){var el=$('tabs');el.innerHTML='';Object.keys(TYPES).forEach(function(k){var b=document.createElement('button');b.textContent=TYPES[k].label;b.className=current===k?'active':'';b.onclick=function(){current=k;buildTabs();render()};el.appendChild(b)})}async function loadAll(){try{var vals=await Promise.all([api('/api/admin/users?role=buyer'),api('/api/admin/users?role=exporter'),api('/api/admin/buyer'),api('/api/admin/contact')]);data.users=vals[0].users.concat(vals[1].users);data.buyer=vals[2].rows;data.contact=vals[3].rows;data.exporter=(await api('/api/admin/exporter')).rows;$('buyerCount').textContent=vals[0].users.length;$('exporterCount').textContent=vals[1].users.length;$('enquiryCount').textContent=vals[2].rows.length;$('contactCount').textContent=vals[3].rows.length;render()}catch(e){showLogin(e.message)}}function render(){var rows=data[current]||[],cols=TYPES[current].cols;$('count').textContent=rows.length+' record(s)';var t=$('table');t.innerHTML='';var h=t.createTHead().insertRow();cols.forEach(function(c){var th=document.createElement('th');th.textContent=c.replace(/_/g,' ');h.appendChild(th)});var body=t.createTBody();if(!rows.length){var tr=body.insertRow(),td=tr.insertCell();td.colSpan=cols.length;td.textContent='No records yet.';return}rows.forEach(function(row){var tr=body.insertRow();cols.forEach(function(c){var td=tr.insertCell();if(current==='users'&&c==='action'){var btn=document.createElement('button');btn.textContent=row.status==='active'?'Deactivate':'Activate';btn.onclick=function(){var status=row.status==='active'?'deactivated':'active';if(!confirm('Change this account to '+status+'?'))return;api('/api/admin/users/'+encodeURIComponent(row.id)+'/status',{method:'PATCH',body:JSON.stringify({status:status})}).then(loadAll).catch(function(e){alert(e.message)})};td.appendChild(btn)}else if(c==='status'&&current!=='users'){var sel=document.createElement('select');['new','contacted','closed'].forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;o.selected=row.status===s;sel.appendChild(o)});sel.onchange=function(){api('/api/admin/'+current+'/'+row.id,{method:'PATCH',body:JSON.stringify({status:sel.value})}).catch(function(e){alert(e.message)})};td.appendChild(sel)}else{var v=row[c];td.textContent=c==='created_at'&&v?new Date(v).toLocaleDateString():v==null?'':String(v)}})})} $('login').onsubmit=function(e){e.preventDefault();key=$('key').value;api('/api/admin/users?role=buyer').then(function(){try{sessionStorage.setItem('amoraAdminKey',key)}catch(e){}showDash()}).catch(function(e){showLogin(e.message)})};$('logout').onclick=function(){key='';try{sessionStorage.removeItem('amoraAdminKey')}catch(e){}showLogin('')};$('refresh').onclick=loadAll;if(key)showDash();else showLogin('')})();
-</script></body></html>
+(function(){
+
+const CATEGORIES=[
+ 'Assam CTC Black Tea – BP',
+ 'Assam CTC Black Tea – PF',
+ 'Assam CTC Tea – Dust',
+ 'Assam Orthodox Black Tea',
+ 'Darjeeling Orthodox Black Tea',
+ 'Nilgiri Orthodox Black Tea',
+ 'Indian Green Tea',
+ 'Organic Green Tea',
+ 'Indian Masala Chai Blend'
+];
+
+const TYPES={
+ overview:{label:'Overview',title:'Marketplace Overview',desc:'Your marketplace at a glance.'},
+ products:{label:'Tea Products',title:'Product Management',desc:'Add and manage products across all 9 tea categories.'},
+ contact:{label:'Contact Messages',title:'Contact Messages',desc:'Messages received through your website.'},
+ buyer:{label:'Buyer Enquiries',title:'Buyer Enquiries',desc:'Manage incoming buyer requests.'},
+ exporter:{label:'Exporter Enquiries',title:'Exporter Enquiries',desc:'Manage exporter submissions.'},
+ users:{label:'User Accounts',title:'User Accounts',desc:'Manage registered buyers and exporters.'}
+};
+
+const COLS={
+ contact:['created_at','name','company','email','inquiry_type','message','status'],
+ buyer:['created_at','name','company','email','phone','variety','quantity_kg','destination_port','notes','status'],
+ exporter:['created_at','name','email','phone','estate_name','variety','stock_kg','license_no','status'],
+ users:['created_at','name','email','role','company','country','status','action']
+};
+
+let current='overview';
+let key='';
+let data={contact:[],buyer:[],exporter:[],users:[],products:[]};
+let selectedCategory='All';
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+
+try{key=sessionStorage.getItem('amoraAdminKey')||''}catch(e){}
+
+function api(url,opt={}){
+ opt.headers=Object.assign(
+  {'Content-Type':'application/json','x-admin-key':key},
+  opt.headers||{}
+ );
+ return fetch(url,opt).then(async r=>{
+  const b=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(b.error||'Request failed');
+  return b;
+ });
+}
+
+function showLogin(message=''){
+ $('login').hidden=false;
+ $('dash').hidden=true;
+ $('logout').hidden=true;
+ $('loginErr').textContent=message;
+}
+
+function showDash(){
+ $('login').hidden=true;
+ $('dash').hidden=false;
+ $('logout').hidden=false;
+ buildTabs();
+ loadAll();
+}
+
+function buildTabs(){
+ const el=$('tabs');
+ el.innerHTML='';
+ Object.keys(TYPES).forEach(k=>{
+  const b=document.createElement('button');
+  b.className='tab'+(current===k?' active':'');
+  b.textContent=TYPES[k].label;
+  b.onclick=()=>switchTab(k);
+  el.appendChild(b);
+ });
+}
+
+function switchTab(k){
+ current=k;
+ selectedCategory='All';
+ $('productForm').classList.remove('show');
+ $('search').value='';
+ buildTabs();
+ render();
+}
+
+async function loadAll(){
+ $('refresh').disabled=true;
+ try{
+  const vals=await Promise.all([
+   api('/api/admin/users?role=buyer'),
+   api('/api/admin/users?role=exporter'),
+   api('/api/admin/buyer'),
+   api('/api/admin/contact'),
+   api('/api/admin/exporter'),
+   api('/api/admin/products')
+  ]);
+
+  data.users=(vals[0].users||[]).concat(vals[1].users||[]);
+  data.buyer=vals[2].rows||[];
+  data.contact=vals[3].rows||[];
+  data.exporter=vals[4].rows||[];
+  data.products=vals[5].products||[];
+
+  $('buyerCount').textContent=vals[0].users.length;
+  $('exporterCount').textContent=vals[1].users.length;
+  $('productCount').textContent=data.products.length;
+  $('enquiryCount').textContent=data.buyer.length;
+  $('contactCount').textContent=data.contact.length;
+
+  render();
+ }catch(e){
+  alert('Unable to load dashboard: '+e.message);
+ }finally{
+  $('refresh').disabled=false;
+ }
+}
+
+function textCell(tr,value){
+ const td=tr.insertCell();
+ td.textContent=value==null?'':String(value);
+ return td;
+}
+
+function makeButton(label,cls,handler){
+ const b=document.createElement('button');
+ b.className='btn '+cls;
+ b.textContent=label;
+ b.onclick=handler;
+ return b;
+}
+
+function render(){
+ $('sectionTitle').textContent=TYPES[current].title;
+ $('sectionDesc').textContent=TYPES[current].desc;
+ $('addProduct').classList.toggle('hidden',current!=='products');
+ $('categoryBar').classList.toggle('hidden',current!=='products');
+ $('search').classList.toggle('hidden',current==='overview');
+ $('tableNote').textContent='';
+
+ if(current==='overview'){
+  $('table').innerHTML='';
+  $('countDummy');
+  const tr=$('table').createTBody().insertRow();
+  const td=tr.insertCell();
+  td.colSpan=1;
+  td.className='empty';
+  td.textContent='Select a section above to manage your marketplace.';
+  $('tableNote').textContent='Use Tea Products to add your first product listing.';
+  return;
+ }
+
+ if(current==='products'){
+  renderCategoryBar();
+  renderProducts();
+ }else{
+  $('categoryBar').innerHTML='';
+  renderRecords();
+ }
+}
+
+function renderCategoryBar(){
+ const bar=$('categoryBar');
+ bar.innerHTML='';
+ ['All',...CATEGORIES].forEach(cat=>{
+  const b=document.createElement('button');
+  b.className='category-chip'+(selectedCategory===cat?' active':'');
+  b.textContent=cat;
+  b.onclick=()=>{
+   selectedCategory=cat;
+   renderCategoryBar();
+   renderProducts();
+  };
+  bar.appendChild(b);
+ });
+}
+
+function renderProducts(){
+ const t=$('table');
+ t.innerHTML='';
+ const head=t.createTHead().insertRow();
+ ['Product','Category','Origin','MOQ','Status','Actions'].forEach(c=>{
+  const th=document.createElement('th');
+  th.textContent=c;
+  head.appendChild(th);
+ });
+
+ const search=$('search').value.toLowerCase();
+ const rows=data.products.filter(p=>{
+  const categoryOK=selectedCategory==='All'||p.category===selectedCategory;
+  const searchOK=[
+   p.product_name,p.category,p.origin,p.description
+  ].join(' ').toLowerCase().includes(search);
+  return categoryOK&&searchOK;
+ });
+
+ $('tableNote').textContent=rows.length+' product(s) shown. Only active products appear in the public catalogue.';
+
+ const body=t.createTBody();
+ if(!rows.length){
+  const tr=body.insertRow();
+  const td=tr.insertCell();
+  td.colSpan=6;
+  td.className='empty';
+  td.textContent='No products listed in this category yet. Click "+ Add New Product" to add one.';
+  return;
+ }
+
+ rows.forEach(p=>{
+  const tr=body.insertRow();
+
+  const nameTd=tr.insertCell();
+  const name=document.createElement('div');
+  name.className='product-name';
+  name.textContent=p.product_name||'Unnamed product';
+  nameTd.appendChild(name);
+
+  const category=document.createElement('div');
+  category.className='product-category';
+  category.textContent=p.specifications||'';
+  nameTd.appendChild(category);
+
+  textCell(tr,p.category);
+  textCell(tr,p.origin);
+  textCell(tr,p.moq);
+
+  const statusTd=tr.insertCell();
+  const badge=document.createElement('span');
+  badge.className='status '+(p.status||'inactive');
+  badge.textContent=p.status||'unknown';
+  statusTd.appendChild(badge);
+
+  const actionTd=tr.insertCell();
+  const actions=document.createElement('div');
+  actions.className='actions';
+
+  actions.appendChild(makeButton('Edit','btn-light',()=>openEditor(p)));
+
+  actions.appendChild(makeButton(
+   p.status==='active'?'Deactivate':'Activate',
+   'btn-light',
+   ()=>changeProductStatus(p)
+  ));
+
+  actions.appendChild(makeButton('Delete','btn-danger',()=>deleteProduct(p)));
+
+  actionTd.appendChild(actions);
+ });
+}
+
+function renderRecords(){
+ const rows=data[current]||[];
+ const cols=COLS[current];
+ const search=$('search').value.toLowerCase();
+ const filtered=rows.filter(r=>cols.some(c=>String(r[c]||'').toLowerCase().includes(search)));
+
+ const t=$('table');
+ t.innerHTML='';
+ const h=t.createTHead().insertRow();
+
+ cols.forEach(c=>{
+  const th=document.createElement('th');
+  th.textContent=c.replace(/_/g,' ');
+  h.appendChild(th);
+ });
+
+ const body=t.createTBody();
+ if(!filtered.length){
+  const tr=body.insertRow();
+  const td=tr.insertCell();
+  td.colSpan=cols.length;
+  td.className='empty';
+  td.textContent='No records found.';
+  return;
+ }
+
+ filtered.forEach(row=>{
+  const tr=body.insertRow();
+  cols.forEach(c=>{
+   const td=tr.insertCell();
+
+   if(current==='users'&&c==='action'){
+    const btn=makeButton(
+     row.status==='active'?'Deactivate':'Activate',
+     'btn-light',
+     ()=>{
+      const status=row.status==='active'?'deactivated':'active';
+      if(!confirm('Change account status to '+status+'?'))return;
+      api('/api/admin/users/'+encodeURIComponent(row.id)+'/status',{
+       method:'PATCH',
+       body:JSON.stringify({status})
+      }).then(loadAll).catch(e=>alert(e.message));
+     }
+    );
+    td.appendChild(btn);
+   }else if(c==='status'&&current!=='users'){
+    const sel=document.createElement('select');
+    ['new','contacted','closed'].forEach(s=>{
+     const o=document.createElement('option');
+     o.value=s;o.textContent=s;o.selected=row.status===s;
+     sel.appendChild(o);
+    });
+    sel.onchange=()=>{
+     api('/api/admin/'+current+'/'+encodeURIComponent(row.id),{
+      method:'PATCH',body:JSON.stringify({status:sel.value})
+     }).catch(e=>alert(e.message));
+    };
+    td.appendChild(sel);
+   }else{
+    const v=row[c];
+    td.textContent=c==='created_at'&&v
+     ?new Date(v).toLocaleDateString()
+     :(v==null?'':String(v));
+   }
+  });
+ });
+}
+
+function fillCategories(){
+ $('pCategory').innerHTML='';
+ CATEGORIES.forEach(cat=>{
+  const o=document.createElement('option');
+  o.value=cat;o.textContent=cat;
+  $('pCategory').appendChild(o);
+ });
+}
+
+function openEditor(p=null){
+ editingId=p?p.id:null;
+ $('productEditor').reset();
+ $('productErr').textContent='';
+ fillCategories();
+
+ $('formTitle').textContent=p?'Edit Tea Product':'Add New Tea Product';
+ $('saveProduct').textContent=p?'Update Product':'Save Product';
+ $('statusField').classList.toggle('hidden',!p);
+
+ if(p){
+  $('pCategory').value=p.category||CATEGORIES[0];
+  $('pName').value=p.product_name||'';
+  $('pOrigin').value=p.origin||'';
+  $('pDescription').value=p.description||'';
+  $('pSpecifications').value=p.specifications||'';
+  $('pPackaging').value=p.packaging||'';
+  $('pMoq').value=p.moq||'';
+  $('pImage').value=p.image_url||'';
+  $('pStatus').value=p.status||'active';
+ }else{
+  $('pCategory').value=selectedCategory==='All'?CATEGORIES[0]:selectedCategory;
+ }
+
+ $('productForm').classList.add('show');
+ $('productForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closeEditor(){
+ $('productForm').classList.remove('show');
+ editingId=null;
+}
+
+$('productEditor').onsubmit=async e=>{
+ e.preventDefault();
+ $('productErr').textContent='';
+ const body={
+  category:$('pCategory').value,
+  product_name:$('pName').value.trim(),
+  origin:$('pOrigin').value.trim(),
+  description:$('pDescription').value.trim(),
+  specifications:$('pSpecifications').value.trim(),
+  packaging:$('pPackaging').value.trim(),
+  moq:$('pMoq').value.trim(),
+  image_url:$('pImage').value.trim()
+ };
+
+ if(editingId)body.status=$('pStatus').value;
+
+ $('saveProduct').disabled=true;
+ try{
+  const url=editingId
+   ?'/api/admin/products/'+encodeURIComponent(editingId)
+   :'/api/admin/products';
+
+  await api(url,{
+   method:editingId?'PATCH':'POST',
+   body:JSON.stringify(body)
+  });
+
+  closeEditor();
+  await loadAll();
+  alert(editingId?'Product updated successfully.':'Product added successfully.');
+ }catch(err){
+  $('productErr').textContent=err.message;
+ }finally{
+  $('saveProduct').disabled=false;
+ }
+};
+
+async function changeProductStatus(p){
+ const status=p.status==='active'?'inactive':'active';
+ if(!confirm('Are you sure you want to '+status+' this product?'))return;
+ try{
+  await api('/api/admin/products/'+encodeURIComponent(p.id),{
+   method:'PATCH',body:JSON.stringify({status})
+  });
+  await loadAll();
+ }catch(e){alert(e.message)}
+}
+
+async function deleteProduct(p){
+ if(!confirm('Permanently delete "'+p.product_name+'"?'))return;
+ try{
+  await api('/api/admin/products/'+encodeURIComponent(p.id),{
+   method:'DELETE'
+  });
+  await loadAll();
+ }catch(e){alert(e.message)}
+}
+
+$('addProduct').onclick=()=>openEditor();
+$('cancelProduct').onclick=closeEditor;
+$('search').oninput=render;
+$('refresh').onclick=loadAll;
+
+$('login').onsubmit=e=>{
+ e.preventDefault();
+ key=$('key').value;
+ api('/api/admin/users?role=buyer')
+  .then(()=>{
+   try{sessionStorage.setItem('amoraAdminKey',key)}catch(e){}
+   showDash();
+  })
+  .catch(e=>showLogin(e.message));
+};
+
+$('logout').onclick=()=>{
+ key='';
+ try{sessionStorage.removeItem('amoraAdminKey')}catch(e){}
+ showLogin();
+};
+
+if(key)showDash();
+else showLogin();
+
+})();
+</script>
+</body>
+</html>
