@@ -1069,6 +1069,23 @@ dropdown.addEventListener('click', event => {
 });
 
 
+/* HOVER TO OPEN (desktop) */
+
+const navCategoryWrap = document.querySelector('.nav-category-wrap');
+let hoverCloseTimer = null;
+
+navCategoryWrap.addEventListener('mouseenter', () => {
+  clearTimeout(hoverCloseTimer);
+  openDropdown();
+});
+
+navCategoryWrap.addEventListener('mouseleave', () => {
+  hoverCloseTimer = setTimeout(() => {
+    closeDropdown();
+  }, 180);
+});
+
+
 document.addEventListener('click', event => {
 
   if (!event.target.closest('.nav-category-wrap')) {
