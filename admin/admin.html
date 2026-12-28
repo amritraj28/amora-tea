@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Amora Tea | Admin Control Centre</title>
 <link rel="stylesheet" href="../public/css/dashboard.css">
+
 <style>
 :root{
   --forest:#102b20;--forest2:#183c2c;--gold:#c6a45b;
@@ -82,6 +83,22 @@ tbody tr:hover{background:#faf9f3}
 .search{max-width:260px}
 .note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
 .hidden{display:none!important}
+
+/* Product media upload */
+.media-help{font-size:11px;color:var(--muted);line-height:1.6;margin:6px 0 10px}
+.file-input{background:#fff;border:1px dashed #b8c2b7;padding:12px}
+.media-preview{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.preview-item{width:115px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;overflow:hidden}
+.preview-item img{width:100%;height:85px;object-fit:cover;border-radius:5px;display:block}
+.preview-item small{display:block;font-size:10px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.existing-media{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.existing-media h4{font-size:12px;margin:0 0 8px;color:var(--forest)}
+.media-check{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:normal;margin:7px 0}
+.media-check input{width:auto;margin:0}
+.media-link{font-size:11px;color:var(--green);overflow-wrap:anywhere}
+.pdf-preview{font-size:12px;background:#fff;border:1px solid var(--line);padding:10px;border-radius:7px}
+.upload-progress{font-size:11px;color:var(--green);margin-top:8px;min-height:16px}
+
 @media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){
  .admin-head{padding:0 16px;height:68px}
@@ -176,6 +193,7 @@ tbody tr:hover{background:#faf9f3}
     <!-- PRODUCT FORM -->
     <div class="product-form" id="productForm">
       <h3 id="formTitle">Add New Tea Product</h3>
+
       <form id="productEditor">
         <div class="form-grid">
 
@@ -214,9 +232,52 @@ tbody tr:hover{background:#faf9f3}
             <input id="pMoq" placeholder="e.g. 500 kg">
           </div>
 
+          <!-- MAIN IMAGE -->
           <div class="full">
-            <label>Product Image URL (HTTPS)</label>
-            <input id="pImage" type="url" placeholder="https://example.com/tea-image.jpg">
+            <label>Main Product Image *</label>
+            <input id="pMainImage" class="file-input" type="file" accept="image/*">
+            <p class="media-help">Select the main product image from your computer. Maximum file size: 10 MB.</p>
+            <div id="mainImagePreview" class="media-preview"></div>
+
+            <div id="existingMainWrap" class="existing-media hidden">
+              <h4>Current Main Image</h4>
+              <div id="existingMainPreview" class="media-preview"></div>
+              <label class="media-check">
+                <input id="removeMainImage" type="checkbox">
+                Remove current main image
+              </label>
+            </div>
+          </div>
+
+          <!-- ADDITIONAL IMAGES -->
+          <div class="full">
+            <label>Additional Product Images (Maximum 8 total)</label>
+            <input id="pAdditionalImages" class="file-input" type="file" accept="image/*" multiple>
+            <p class="media-help">You can select multiple images. Existing images will be kept unless you remove individual images below.</p>
+            <div id="additionalImagesPreview" class="media-preview"></div>
+
+            <div id="existingGalleryWrap" class="existing-media hidden">
+              <h4>Current Additional Images</h4>
+              <div id="existingGalleryPreview" class="media-preview"></div>
+              <p class="media-help">Tick only the images you want to remove.</p>
+            </div>
+          </div>
+
+          <!-- PDF CATALOGUE -->
+          <div class="full">
+            <label>Product Catalogue (PDF)</label>
+            <input id="pCatalogue" class="file-input" type="file" accept="application/pdf,.pdf">
+            <p class="media-help">Upload a PDF catalogue for this product. Maximum file size: 10 MB.</p>
+            <div id="cataloguePreview" class="media-preview"></div>
+
+            <div id="existingCatalogueWrap" class="existing-media hidden">
+              <h4>Current Catalogue</h4>
+              <div id="existingCataloguePreview" class="pdf-preview"></div>
+              <label class="media-check">
+                <input id="removeCatalogue" type="checkbox">
+                Remove current catalogue
+              </label>
+            </div>
           </div>
 
           <div id="statusField" class="full hidden">
@@ -228,10 +289,12 @@ tbody tr:hover{background:#faf9f3}
           </div>
 
         </div>
+
         <div class="form-actions">
           <button class="btn btn-primary" id="saveProduct" type="submit">Save Product</button>
           <button class="btn btn-light" type="button" id="cancelProduct">Cancel</button>
         </div>
+        <div id="uploadProgress" class="upload-progress"></div>
         <div id="productErr" class="err"></div>
       </form>
     </div>
@@ -289,6 +352,7 @@ let key='';
 let data={contact:[],buyer:[],exporter:[],users:[],products:[]};
 let selectedCategory='All';
 let editingId=null;
+let editingProduct=null;
 
 const $=id=>document.getElementById(id);
 
@@ -304,6 +368,19 @@ function api(url,opt={}){
   if(!r.ok)throw Error(b.error||'Request failed');
   return b;
  });
+}
+
+/* Upload files separately: do not set Content-Type for FormData. */
+async function uploadProductFiles(formData){
+ const response=await fetch('/api/admin/products/upload',{
+  method:'POST',
+  headers:{'x-admin-key':key},
+  body:formData
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(result.error||'File upload failed.');
+ if(!result.ok)throw Error(result.error||'File upload failed.');
+ return result;
 }
 
 function showLogin(message=''){
@@ -337,6 +414,8 @@ function switchTab(k){
  current=k;
  selectedCategory='All';
  $('productForm').classList.remove('show');
+ editingId=null;
+ editingProduct=null;
  $('search').value='';
  buildTabs();
  render();
@@ -360,8 +439,8 @@ async function loadAll(){
   data.exporter=vals[4].rows||[];
   data.products=vals[5].products||[];
 
-  $('buyerCount').textContent=vals[0].users.length;
-  $('exporterCount').textContent=vals[1].users.length;
+  $('buyerCount').textContent=(vals[0].users||[]).length;
+  $('exporterCount').textContent=(vals[1].users||[]).length;
   $('productCount').textContent=data.products.length;
   $('enquiryCount').textContent=data.buyer.length;
   $('contactCount').textContent=data.contact.length;
@@ -398,7 +477,6 @@ function render(){
 
  if(current==='overview'){
   $('table').innerHTML='';
-  $('countDummy');
   const tr=$('table').createTBody().insertRow();
   const td=tr.insertCell();
   td.colSpan=1;
@@ -583,10 +661,133 @@ function fillCategories(){
  });
 }
 
+function addImagePreview(container,url,label){
+ const item=document.createElement('div');
+ item.className='preview-item';
+
+ const img=document.createElement('img');
+ img.src=url;
+ img.alt=label||'Product image';
+ img.onerror=()=>{img.style.display='none'};
+ item.appendChild(img);
+
+ const small=document.createElement('small');
+ small.textContent=label||'Image';
+ item.appendChild(small);
+
+ container.appendChild(item);
+}
+
+function renderExistingMedia(p){
+ const main=p&&p.image_url;
+ const gallery=Array.isArray(p&&p.image_urls)?p.image_urls:[];
+ const catalogue=p&&p.catalogue_url;
+
+ $('existingMainWrap').classList.toggle('hidden',!main);
+ $('existingGalleryWrap').classList.toggle('hidden',!gallery.length);
+ $('existingCatalogueWrap').classList.toggle('hidden',!catalogue);
+
+ $('existingMainPreview').innerHTML='';
+ $('existingGalleryPreview').innerHTML='';
+ $('existingCataloguePreview').innerHTML='';
+
+ $('removeMainImage').checked=false;
+ $('removeCatalogue').checked=false;
+
+ if(main){
+  addImagePreview($('existingMainPreview'),main,'Current main image');
+ }
+
+ gallery.forEach((url,index)=>{
+  const item=document.createElement('div');
+  item.className='preview-item';
+
+  const img=document.createElement('img');
+  img.src=url;
+  img.alt='Additional product image '+(index+1);
+  img.onerror=()=>{img.style.display='none'};
+  item.appendChild(img);
+
+  const small=document.createElement('small');
+  small.textContent='Image '+(index+1);
+  item.appendChild(small);
+
+  const label=document.createElement('label');
+  label.className='media-check';
+
+  const checkbox=document.createElement('input');
+  checkbox.type='checkbox';
+  checkbox.className='remove-gallery-image';
+  checkbox.value=String(index);
+
+  label.appendChild(checkbox);
+  label.appendChild(document.createTextNode(' Remove'));
+  item.appendChild(label);
+
+  $('existingGalleryPreview').appendChild(item);
+ });
+
+ if(catalogue){
+  const link=document.createElement('a');
+  link.href=catalogue;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  link.className='media-link';
+  link.textContent='Open current PDF catalogue';
+  $('existingCataloguePreview').appendChild(link);
+ }
+}
+
+function clearFilePreviews(){
+ $('mainImagePreview').innerHTML='';
+ $('additionalImagesPreview').innerHTML='';
+ $('cataloguePreview').innerHTML='';
+ $('uploadProgress').textContent='';
+}
+
+function previewImageFiles(input,container){
+ container.innerHTML='';
+ Array.from(input.files||[]).forEach(file=>{
+  const url=URL.createObjectURL(file);
+  addImagePreview(container,url,file.name);
+ });
+}
+
+$('pMainImage').addEventListener('change',()=>{
+ previewImageFiles($('pMainImage'),$('mainImagePreview'));
+});
+
+$('pAdditionalImages').addEventListener('change',()=>{
+ const files=Array.from($('pAdditionalImages').files||[]);
+ $('additionalImagesPreview').innerHTML='';
+
+ if(files.length>8){
+  alert('You can select maximum 8 additional images at a time.');
+  $('pAdditionalImages').value='';
+  return;
+ }
+ previewImageFiles($('pAdditionalImages'),$('additionalImagesPreview'));
+});
+
+$('pCatalogue').addEventListener('change',()=>{
+ const file=$('pCatalogue').files[0];
+ const box=$('cataloguePreview');
+ box.innerHTML='';
+ if(file){
+  const item=document.createElement('div');
+  item.className='pdf-preview';
+  item.textContent='Selected PDF: '+file.name;
+  box.appendChild(item);
+ }
+});
+
 function openEditor(p=null){
  editingId=p?p.id:null;
+ editingProduct=p?JSON.parse(JSON.stringify(p)):null;
+
  $('productEditor').reset();
  $('productErr').textContent='';
+ clearFilePreviews();
  fillCategories();
 
  $('formTitle').textContent=p?'Edit Tea Product':'Add New Tea Product';
@@ -601,10 +802,11 @@ function openEditor(p=null){
   $('pSpecifications').value=p.specifications||'';
   $('pPackaging').value=p.packaging||'';
   $('pMoq').value=p.moq||'';
-  $('pImage').value=p.image_url||'';
   $('pStatus').value=p.status||'active';
+  renderExistingMedia(p);
  }else{
   $('pCategory').value=selectedCategory==='All'?CATEGORIES[0]:selectedCategory;
+  renderExistingMedia(null);
  }
 
  $('productForm').classList.add('show');
@@ -613,27 +815,139 @@ function openEditor(p=null){
 
 function closeEditor(){
  $('productForm').classList.remove('show');
+ $('productEditor').reset();
+ clearFilePreviews();
  editingId=null;
+ editingProduct=null;
+ $('existingMainWrap').classList.add('hidden');
+ $('existingGalleryWrap').classList.add('hidden');
+ $('existingCatalogueWrap').classList.add('hidden');
+ $('productErr').textContent='';
+}
+
+function selectedFiles(){
+ return {
+  main:$('pMainImage').files[0]||null,
+  additional:Array.from($('pAdditionalImages').files||[]),
+  catalogue:$('pCatalogue').files[0]||null
+ };
+}
+
+function validateSelectedFiles(files){
+ const all=[files.main,...files.additional,files.catalogue].filter(Boolean);
+
+ if(all.some(file=>file.size>10*1024*1024)){
+  throw Error('Each file must be smaller than 10 MB.');
+ }
+
+ if(files.main&&!files.main.type.startsWith('image/')){
+  throw Error('Main product file must be an image.');
+ }
+
+ if(files.additional.some(file=>!file.type.startsWith('image/'))){
+  throw Error('All additional files must be images.');
+ }
+
+ if(files.catalogue&&files.catalogue.type!=='application/pdf'){
+  throw Error('Catalogue must be a PDF file.');
+ }
+
+ if(files.additional.length>8){
+  throw Error('Maximum 8 additional images can be selected.');
+ }
+}
+
+function getRemainingGallery(){
+ const existing=Array.isArray(editingProduct&&editingProduct.image_urls)
+  ?editingProduct.image_urls:[];
+
+ return existing.filter((url,index)=>{
+  const checkbox=document.querySelector('.remove-gallery-image[value="'+index+'"]');
+  return !(checkbox&&checkbox.checked);
+ });
 }
 
 $('productEditor').onsubmit=async e=>{
  e.preventDefault();
  $('productErr').textContent='';
- const body={
-  category:$('pCategory').value,
-  product_name:$('pName').value.trim(),
-  origin:$('pOrigin').value.trim(),
-  description:$('pDescription').value.trim(),
-  specifications:$('pSpecifications').value.trim(),
-  packaging:$('pPackaging').value.trim(),
-  moq:$('pMoq').value.trim(),
-  image_url:$('pImage').value.trim()
- };
+ $('uploadProgress').textContent='';
 
- if(editingId)body.status=$('pStatus').value;
+ const files=selectedFiles();
 
- $('saveProduct').disabled=true;
  try{
+  validateSelectedFiles(files);
+
+  let imageUrl=editingProduct&&editingProduct.image_url
+   ?editingProduct.image_url:'';
+
+  let imageUrls=getRemainingGallery();
+
+  let catalogueUrl=editingProduct&&editingProduct.catalogue_url
+   ?editingProduct.catalogue_url:'';
+
+  if($('removeMainImage').checked)imageUrl='';
+  if($('removeCatalogue').checked)catalogueUrl='';
+
+  if(imageUrls.length+files.additional.length>8){
+   throw Error('Maximum 8 additional images allowed. Remove some existing images or select fewer new images.');
+  }
+
+  if(files.main||files.additional.length||files.catalogue){
+   $('uploadProgress').textContent='Uploading files to secure storage...';
+
+   const formData=new FormData();
+
+   if(files.main)formData.append('mainImage',files.main);
+
+   files.additional.forEach(file=>{
+    formData.append('additionalImages',file);
+   });
+
+   if(files.catalogue)formData.append('catalogue',files.catalogue);
+
+   const uploaded=await uploadProductFiles(formData);
+
+   if(uploaded.main_image&&uploaded.main_image.url){
+    imageUrl=uploaded.main_image.url;
+   }
+
+   if(Array.isArray(uploaded.additional_images)){
+    uploaded.additional_images.forEach(item=>{
+     if(item&&item.url)imageUrls.push(item.url);
+    });
+   }
+
+   if(uploaded.catalogue&&uploaded.catalogue.url){
+    catalogueUrl=uploaded.catalogue.url;
+   }
+  }
+
+  if(!imageUrl){
+   throw Error('Please select a main product image.');
+  }
+
+  const body={
+   category:$('pCategory').value,
+   product_name:$('pName').value.trim(),
+   origin:$('pOrigin').value.trim(),
+   description:$('pDescription').value.trim(),
+   specifications:$('pSpecifications').value.trim(),
+   packaging:$('pPackaging').value.trim(),
+   moq:$('pMoq').value.trim(),
+   image_url:imageUrl,
+   image_urls:imageUrls.slice(0,8),
+   catalogue_url:catalogueUrl
+  };
+
+  if(!body.product_name){
+   throw Error('Product name is required.');
+  }
+
+  if(editingId)body.status=$('pStatus').value;
+
+  $('saveProduct').disabled=true;
+  $('uploadProgress').textContent='Saving product details...';
+
   const url=editingId
    ?'/api/admin/products/'+encodeURIComponent(editingId)
    :'/api/admin/products';
@@ -643,13 +957,18 @@ $('productEditor').onsubmit=async e=>{
    body:JSON.stringify(body)
   });
 
+  const wasEditing=Boolean(editingId);
+
   closeEditor();
   await loadAll();
-  alert(editingId?'Product updated successfully.':'Product added successfully.');
+
+  alert(wasEditing?'Product updated successfully.':'Product added successfully.');
+
  }catch(err){
   $('productErr').textContent=err.message;
  }finally{
   $('saveProduct').disabled=false;
+  $('uploadProgress').textContent='';
  }
 };
 
