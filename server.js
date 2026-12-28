@@ -6,12 +6,36 @@ const https = require('https');
 const express = require('express');
 const crypto = require('crypto');
 const db = require('./db');
+const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
 
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
 
 app.use(express.json({ limit: '1mb' }));
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    files: 10
+  },
+  fileFilter: (req, file, cb) => {
+    const isImage = file.mimetype.startsWith('image/');
+    const isPdf = file.mimetype === 'application/pdf';
+
+    if (isImage || isPdf) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files and PDF catalogues are allowed.'));
+    }
+  }
+});
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/admin', express.static(path.join(__dirname, 'admin')));
 
@@ -43,8 +67,15 @@ const PRODUCT_CATEGORIES = [
 ];
 
 const PRODUCT_FIELDS = [
-  'product_name', 'description', 'specifications', 'packaging',
-  'moq', 'image_url', 'origin'
+  'product_name',
+  'description',
+  'specifications',
+  'packaging',
+  'moq',
+  'image_url',
+  'image_urls',
+  'catalogue_url',
+  'origin'
 ];
 
 function pickAllowed(type, body) {
@@ -85,17 +116,32 @@ function validEmail(v) {
 
 function cleanProduct(body, partial = false) {
   const out = {};
+
   for (const field of PRODUCT_FIELDS) {
     if (body[field] !== undefined) {
-      out[field] = String(body[field]).trim().slice(0, field === 'description' ? 5000 : 2000);
+      if (field === 'image_urls') {
+        out[field] = Array.isArray(body[field])
+          ? body[field].filter(url => typeof url === 'string' && /^https:\/\/\S+$/i.test(url)).slice(0, 8)
+          : [];
+      } else {
+        out[field] = String(body[field]).trim().slice(
+          0,
+          field === 'description' ? 5000 : 2000
+        );
+      }
     }
   }
+
   if (!partial && !out.product_name) {
     throw new Error('Product name is required.');
   }
-  if (out.image_url && !/^https:\/\/\S+$/i.test(out.image_url)) {
-    throw new Error('Image URL must start with https://');
+
+  for (const field of ['image_url', 'catalogue_url']) {
+    if (out[field] && !/^https:\/\/\S+$/i.test(out[field])) {
+      throw new Error(`${field} must start with https://`);
+    }
   }
+
   return out;
 }
 
@@ -208,7 +254,93 @@ function escapeHtml(value) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
 }
+function uploadToCloudinary(file, resourceType = 'image') {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'amora-tea/products',
+        resource_type: resourceType
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve({
+          url: result.secure_url,
+          public_id: result.public_id,
+          resource_type: result.resource_type
+        });
+      }
+    );
 
+    stream.end(file.buffer);
+  });
+}
+// Admin-only product file upload to Cloudinary.
+app.post('/api/admin/products/upload', requireAdmin, (req, res) => {
+  upload.fields([
+    { name: 'mainImage', maxCount: 1 },
+    { name: 'additionalImages', maxCount: 8 },
+    { name: 'catalogue', maxCount: 1 }
+  ])(req, res, async (err) => {
+    if (err) {
+      return res.status(400).json({ ok: false, error: err.message });
+    }
+
+    try {
+      const files = req.files || {};
+      const mainImage = files.mainImage?.[0];
+      const additionalImages = files.additionalImages || [];
+      const catalogue = files.catalogue?.[0];
+
+      if (!mainImage && !additionalImages.length && !catalogue) {
+        return res.status(400).json({
+          ok: false,
+          error: 'Please select at least one file.'
+        });
+      }
+
+      const imageFiles = [mainImage, ...additionalImages].filter(Boolean);
+
+      if (imageFiles.some(file => !file.mimetype.startsWith('image/'))) {
+        return res.status(400).json({
+          ok: false,
+          error: 'Product images must be image files.'
+        });
+      }
+
+      if (catalogue && catalogue.mimetype !== 'application/pdf') {
+        return res.status(400).json({
+          ok: false,
+          error: 'Catalogue must be a PDF file.'
+        });
+      }
+
+      const uploadedMain = mainImage
+        ? await uploadToCloudinary(mainImage, 'image')
+        : null;
+
+      const uploadedImages = await Promise.all(
+        additionalImages.map(file => uploadToCloudinary(file, 'image'))
+      );
+
+      const uploadedCatalogue = catalogue
+        ? await uploadToCloudinary(catalogue, 'raw')
+        : null;
+
+      res.json({
+        ok: true,
+        main_image: uploadedMain,
+        additional_images: uploadedImages,
+        catalogue: uploadedCatalogue
+      });
+    } catch (e) {
+      console.error('Cloudinary upload failed:', e);
+      res.status(500).json({
+        ok: false,
+        error: 'File upload failed. Please try again.'
+      });
+    }
+  });
+});
 // Public enquiry forms: save first, then send a notification to the admin email.
 for (const type of Object.keys(TYPES)) {
   app.post(`/api/${type}`, async (req, res) => {
@@ -410,48 +542,96 @@ app.get('/api/me', requireUser, (req, res) => {
   });
 });
 
-// Public product catalogue. Only active products and public listing fields are returned.
-app.get('/api/products/categories', (req, res) => {
-  res.json({ ok: true, categories: PRODUCT_CATEGORIES });
-});
+// Public product categories. Show only categories having active products.
+app.get('/api/products/categories', async (req, res) => {
+  try {
+    const products = await db.listProducts({ status: 'active' });
 
+    const categories = [
+      ...new Set(products.map(product => product.category).filter(Boolean))
+    ];
+
+    res.json({ ok: true, categories });
+  } catch (e) {
+    console.error('Product categories error:', e);
+    res.status(500).json({
+      ok: false,
+      error: 'Unable to load product categories.'
+    });
+  }
+});
 app.get('/api/products', async (req, res) => {
   try {
     const category = req.query.category ? String(req.query.category) : null;
+
     if (category && !validateCategory(category)) {
-      return res.status(400).json({ ok: false, error: 'Invalid product category.' });
+      return res.status(400).json({
+        ok: false,
+        error: 'Invalid product category.'
+      });
     }
-    const products = await db.listProducts({ category, status: 'active' });
+
+    const products = await db.listProducts({
+      category,
+      status: 'active'
+    });
+
     res.json({
       ok: true,
-      products: products.map(({ id, category, status, created_at, updated_at,
-        product_name, description, specifications, packaging, moq, image_url, origin }) => ({
+      products: products.map(({
         id, category, status, created_at, updated_at,
-        product_name, description, specifications, packaging, moq, image_url, origin
+        product_name, description, specifications,
+        packaging, moq, image_url, image_urls,
+        catalogue_url, origin
+      }) => ({
+        id, category, status, created_at, updated_at,
+        product_name, description, specifications,
+        packaging, moq, image_url, image_urls,
+        catalogue_url, origin
       }))
     });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ ok: false, error: 'Unable to load products.' });
+    res.status(500).json({
+      ok: false,
+      error: 'Unable to load products.'
+    });
   }
 });
 
 app.get('/api/products/:id', async (req, res) => {
   try {
     const p = await db.getProduct(req.params.id);
+
     if (!p || p.status !== 'active') {
-      return res.status(404).json({ ok: false, error: 'Product not found.' });
+      return res.status(404).json({
+        ok: false,
+        error: 'Product not found.'
+      });
     }
-    const { id, category, status, created_at, updated_at, product_name,
-      description, specifications, packaging, moq, image_url, origin } = p;
+
+    const {
+      id, category, status, created_at, updated_at,
+      product_name, description, specifications,
+      packaging, moq, image_url, image_urls,
+      catalogue_url, origin
+    } = p;
+
     res.json({
       ok: true,
-      product: { id, category, status, created_at, updated_at, product_name,
-        description, specifications, packaging, moq, image_url, origin }
+      product: {
+        id, category, status, created_at, updated_at,
+        product_name, description, specifications,
+        packaging, moq, image_url, image_urls,
+        catalogue_url, origin
+      }
     });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ ok: false, error: 'Unable to load product.' });
+    res.status(500).json({
+      ok: false,
+      error: 'Unable to load product.'
+    });
   }
 });
 
