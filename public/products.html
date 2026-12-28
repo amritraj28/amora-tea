@@ -55,24 +55,29 @@ body {
 }
 
 .nav-products-trigger {
-  border:1px solid rgba(217,182,107,.65);
-  background:linear-gradient(135deg,#e8ca8b,#d2ad61);
-  color:var(--green);
-  padding:12px 18px;
-  border-radius:30px;
+  border:0;
+  background:transparent;
+  color:inherit;
+  padding:12px 14px;
+  border-radius:10px;
   font:inherit;
-  font-weight:700;
+  font-weight:400;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
-  gap:9px;
+  gap:8px;
   transition:.25s;
 }
 
 .nav-products-trigger:hover {
-  background:var(--gold-light);
-  box-shadow:0 5px 18px rgba(217,182,107,.25);
-  transform:translateY(-1px);
+  background:rgba(255,255,255,.09);
+  color:inherit;
+  box-shadow:none;
+  transform:none;
+}
+
+.nav-products-trigger:focus {
+  outline:none;
 }
 
 .nav-arrow {
