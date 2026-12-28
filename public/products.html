@@ -4,125 +4,372 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tea Products — Amora Tea</title>
+<meta name="theme-color" content="#102719">
+<meta name="description" content="Explore premium Indian tea collections at Amora Tea. Discover quality Assam, Darjeeling, Nilgiri and specialty Indian teas for international markets.">
+<title>Premium Indian Tea Collection | Amora Tea</title>
+
 <link rel="stylesheet" href="css/style.css">
 
 <style>
 :root {
   --green:#102719;
   --green2:#1c3b29;
+  --green3:#294c35;
   --gold:#d9b66b;
+  --gold-light:#edce91;
   --cream:#f7f4eb;
+  --white:#ffffff;
+  --text:#58665a;
+  --border:#e8e0d1;
+  --shadow:0 12px 35px rgba(16,39,25,.09);
 }
 
-body {background:var(--cream);}
-.nav-wrap {position:relative;overflow:visible;}
-.main-nav {overflow:visible;}
-.nav-category-wrap {position:relative;display:inline-block;}
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  background:var(--cream);
+  color:var(--green);
+}
+
+/* HEADER */
+
+.site-header {
+  position:relative;
+  z-index:100;
+}
+
+.nav-wrap,
+.main-nav {
+  overflow:visible;
+}
+
+.nav-category-wrap {
+  position:relative;
+  display:inline-block;
+}
+
+.nav-products-trigger {
+  border:1px solid rgba(217,182,107,.65);
+  background:linear-gradient(135deg,#e8ca8b,#d2ad61);
+  color:var(--green);
+  padding:12px 18px;
+  border-radius:30px;
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  transition:.25s;
+}
+
+.nav-products-trigger:hover {
+  background:var(--gold-light);
+  box-shadow:0 5px 18px rgba(217,182,107,.25);
+  transform:translateY(-1px);
+}
+
+.nav-arrow {
+  font-size:17px;
+  transition:transform .25s;
+}
+
+.nav-products-trigger[aria-expanded="true"] .nav-arrow {
+  transform:rotate(180deg);
+}
 
 .category-dropdown {
   display:none;
   position:absolute;
-  top:calc(100% + 18px);
+  top:calc(100% + 14px);
   left:50%;
   transform:translateX(-50%);
-  width:290px;
-  max-height:380px;
+  width:330px;
+  max-height:390px;
   overflow-y:auto;
-  background:#fff;
-  border:1px solid #e7dfcf;
-  border-radius:9px;
-  box-shadow:0 10px 28px rgba(0,0,0,.18);
-  z-index:1000;
-  padding:7px 0;
+  padding:10px;
+  background:linear-gradient(145deg,#0d2417,#1d402b);
+  border:1px solid rgba(217,182,107,.55);
+  border-radius:14px;
+  box-shadow:0 18px 45px rgba(0,0,0,.28);
+  z-index:9999;
 }
 
-.category-dropdown.open {display:block;}
+.category-dropdown.open {
+  display:block;
+  animation:dropdownShow .22s ease;
+}
+
+@keyframes dropdownShow {
+  from {
+    opacity:0;
+    transform:translate(-50%,-8px);
+  }
+  to {
+    opacity:1;
+    transform:translate(-50%,0);
+  }
+}
 
 .category-option {
   display:block;
   width:100%;
-  padding:13px 17px;
+  padding:14px 15px;
   border:0;
-  border-bottom:1px solid #f0ebdf;
-  background:white;
-  color:var(--green);
+  border-bottom:1px solid rgba(217,182,107,.16);
+  border-radius:8px;
+  background:transparent;
+  color:#f7f4eb;
   text-align:left;
   font-size:14px;
   cursor:pointer;
-  line-height:1.45;
+  line-height:1.5;
+  transition:.2s;
 }
 
-.category-option:last-child {border-bottom:0;}
-.category-option:hover {
-  background:#f5f1e6;
-  color:#92702f;
+.category-option:last-child {
+  border-bottom:0;
 }
+
+.category-option:hover,
+.category-option:focus-visible {
+  background:rgba(217,182,107,.13);
+  color:var(--gold-light);
+  padding-left:21px;
+  outline:none;
+}
+
+.category-dropdown::-webkit-scrollbar {
+  width:6px;
+}
+
+.category-dropdown::-webkit-scrollbar-thumb {
+  background:#b99550;
+  border-radius:10px;
+}
+
+/* HERO */
 
 .page-hero {
-  background:radial-gradient(circle at 50% 100%,#31533a,transparent 55%),
-  linear-gradient(135deg,#0c2014,#193b2a);
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 110%,rgba(83,120,78,.38),transparent 55%),
+    radial-gradient(circle at 10% 0%,rgba(217,182,107,.10),transparent 35%),
+    linear-gradient(135deg,#0b1e12,#193b29 65%,#102719);
   text-align:center;
   color:white;
-  padding:55px 20px;
+  padding:78px 20px 85px;
+  border-bottom:1px solid rgba(217,182,107,.35);
 }
-.page-hero h1 {color:var(--gold);font-size:40px;margin-bottom:12px;}
-.page-hero p {color:#e5e9e1;}
+
+.page-hero::before,
+.page-hero::after {
+  content:"";
+  position:absolute;
+  width:230px;
+  height:230px;
+  border:1px solid rgba(217,182,107,.12);
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.page-hero::before {
+  top:-145px;
+  left:-70px;
+}
+
+.page-hero::after {
+  bottom:-175px;
+  right:-55px;
+}
+
+.hero-eyebrow {
+  color:var(--gold);
+  text-transform:uppercase;
+  letter-spacing:3px;
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:17px;
+}
+
+.page-hero h1 {
+  color:var(--gold-light);
+  font-family:Georgia,serif;
+  font-size:clamp(34px,5vw,52px);
+  font-weight:500;
+  letter-spacing:.5px;
+  margin:0 0 15px;
+}
+
+.page-hero p {
+  color:#e0e7df;
+  font-size:15px;
+  line-height:1.8;
+  max-width:650px;
+  margin:auto;
+}
+
+/* MAIN CONTENT */
 
 .catalogue {
-  max-width:1200px;
+  max-width:1240px;
   margin:auto;
-  padding:40px 20px 75px;
-  min-height:250px;
+  padding:55px 22px 85px;
+  min-height:300px;
 }
 
-.section-heading {margin-bottom:25px;}
-.section-heading h2 {color:var(--green);font-size:28px;}
-.section-heading p {color:#6d766d;margin-top:8px;}
+.section-heading {
+  margin-bottom:30px;
+}
+
+.section-heading h2 {
+  color:var(--green);
+  font-family:Georgia,serif;
+  font-size:clamp(25px,3vw,32px);
+  font-weight:500;
+  margin:0;
+}
+
+.section-heading p {
+  color:#758075;
+  margin-top:10px;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.heading-line {
+  width:55px;
+  height:3px;
+  background:var(--gold);
+  margin-top:15px;
+  border-radius:5px;
+}
+
+/* WELCOME */
+
+.welcome-panel {
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(120deg,#102719,#1d402b);
+  border:1px solid rgba(217,182,107,.4);
+  border-radius:18px;
+  padding:55px 25px;
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+
+.welcome-panel::after {
+  content:"🍃";
+  position:absolute;
+  right:30px;
+  bottom:-20px;
+  font-size:105px;
+  opacity:.08;
+  transform:rotate(-25deg);
+}
+
+.welcome-icon {
+  font-size:38px;
+  margin-bottom:15px;
+}
+
+.welcome-panel h2 {
+  color:var(--gold-light);
+  font-family:Georgia,serif;
+  font-size:29px;
+  font-weight:500;
+  margin-bottom:12px;
+}
+
+.welcome-panel p {
+  color:#e1e7de;
+  font-size:14px;
+  line-height:1.8;
+  max-width:550px;
+  margin:auto;
+}
+
+/* BACK BUTTON */
 
 .back-button {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
   background:transparent;
-  border:0;
+  border:1px solid var(--border);
   color:#92702f;
-  font-size:15px;
+  font-size:14px;
   font-weight:700;
   cursor:pointer;
-  margin-bottom:22px;
-  padding:8px 0;
+  margin-bottom:25px;
+  padding:10px 17px;
+  border-radius:30px;
+  transition:.2s;
 }
 
-#productScreen,#productDetail {display:none;}
+.back-button:hover {
+  background:var(--green);
+  border-color:var(--green);
+  color:white;
+  transform:translateX(-2px);
+}
+
+#productScreen,
+#productDetail {
+  display:none;
+}
+
+/* PRODUCT GRID */
 
 .product-grid {
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:20px;
+  grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+  gap:24px;
 }
 
 .product-card {
   background:white;
-  border:1px solid #e9e2d5;
-  border-radius:11px;
+  border:1px solid var(--border);
+  border-radius:15px;
   overflow:hidden;
   cursor:pointer;
-  transition:.2s;
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+  box-shadow:0 4px 15px rgba(16,39,25,.035);
 }
 
 .product-card:hover {
-  transform:translateY(-4px);
-  box-shadow:0 10px 23px rgba(16,39,25,.12);
+  transform:translateY(-7px);
+  box-shadow:0 16px 35px rgba(16,39,25,.12);
+  border-color:rgba(217,182,107,.75);
+}
+
+.product-image-wrap {
+  position:relative;
+  overflow:hidden;
+  background:#eae8dd;
 }
 
 .product-card img {
   width:100%;
-  height:205px;
+  height:220px;
   object-fit:cover;
   display:block;
-  background:#e9e5d9;
+  transition:transform .5s;
+}
+
+.product-card:hover img {
+  transform:scale(1.045);
 }
 
 .image-placeholder {
-  height:205px;
+  height:220px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -131,39 +378,53 @@ body {background:var(--cream);}
   font-size:48px;
 }
 
-.product-card-info {padding:17px;}
+.product-card-info {
+  padding:20px;
+}
+
 .product-card-info small {
+  display:inline-block;
   color:#9a7837;
   font-weight:700;
   text-transform:uppercase;
   font-size:10px;
-  letter-spacing:.8px;
+  letter-spacing:1px;
+  line-height:1.5;
 }
+
 .product-card-info h3 {
   color:var(--green);
-  font-size:17px;
-  margin:9px 0;
+  font-family:Georgia,serif;
+  font-size:19px;
+  font-weight:500;
+  line-height:1.4;
+  margin:10px 0;
 }
+
 .product-card-info p {
   color:#778076;
   font-size:13px;
-  line-height:1.5;
+  line-height:1.6;
 }
+
 .view-details {
+  display:inline-block;
   color:#92702f;
   font-size:13px;
   font-weight:700;
-  margin-top:14px;
+  margin-top:16px;
+  border-bottom:1px solid rgba(146,112,47,.35);
+  padding-bottom:3px;
 }
 
 /* PRODUCT DETAIL */
 
 .detail-card {
   background:white;
-  border:1px solid #e7dfcf;
-  border-radius:16px;
+  border:1px solid var(--border);
+  border-radius:18px;
   overflow:hidden;
-  box-shadow:0 9px 30px rgba(16,39,25,.08);
+  box-shadow:var(--shadow);
 }
 
 .detail-top {
@@ -171,137 +432,351 @@ body {background:var(--cream);}
   grid-template-columns:48% 52%;
 }
 
-.gallery {padding:25px;background:#faf9f4;}
+.gallery {
+  padding:28px;
+  background:linear-gradient(145deg,#f8f6ef,#f0eee5);
+}
 
 .main-image {
   width:100%;
-  height:390px;
+  height:410px;
   object-fit:contain;
   background:white;
   border:1px solid #eee7d9;
-  border-radius:10px;
+  border-radius:12px;
+  display:block;
 }
 
 .gallery-thumbnails {
   display:flex;
-  gap:10px;
-  margin-top:14px;
+  gap:11px;
+  margin-top:15px;
   flex-wrap:wrap;
 }
 
 .gallery-thumbnails img {
-  width:70px;
-  height:70px;
+  width:72px;
+  height:72px;
   object-fit:cover;
   border:2px solid #e7dfcf;
-  border-radius:7px;
+  border-radius:9px;
   cursor:pointer;
   background:white;
+  transition:.2s;
 }
 
-.gallery-thumbnails img.active {border-color:#a17d39;}
+.gallery-thumbnails img:hover {
+  border-color:var(--gold);
+}
 
-.detail-info {padding:35px;}
+.gallery-thumbnails img.active {
+  border-color:#a17d39;
+  box-shadow:0 0 0 2px rgba(217,182,107,.2);
+}
+
+.detail-info {
+  padding:40px;
+}
+
 .detail-category {
   color:#9a7837;
-  font-size:12px;
+  font-size:11px;
   font-weight:700;
   text-transform:uppercase;
-  letter-spacing:1px;
+  letter-spacing:1.5px;
+  line-height:1.6;
 }
 
 .detail-info h2 {
   color:var(--green);
-  font-size:29px;
-  margin:13px 0 20px;
+  font-family:Georgia,serif;
+  font-size:32px;
+  font-weight:500;
+  line-height:1.3;
+  margin:14px 0 20px;
 }
 
 .detail-info p {
   color:#667267;
-  line-height:1.8;
+  font-size:14px;
+  line-height:1.9;
   margin-bottom:15px;
+  white-space:pre-line;
 }
 
 .detail-specs {
   border-top:1px solid #eee7d9;
-  margin-top:22px;
-  padding-top:20px;
+  margin-top:24px;
+  padding-top:22px;
   display:grid;
-  gap:14px;
+  gap:15px;
   color:#59645b;
-  font-size:14px;
+  font-size:13px;
 }
 
-.detail-specs strong {color:var(--green);}
+.detail-specs div {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  line-height:1.6;
+}
+
+.detail-specs strong {
+  color:var(--green);
+  min-width:155px;
+}
+
+/* DETAIL BOTTOM */
 
 .detail-bottom {
   border-top:1px solid #eee7d9;
-  padding:25px 30px;
+  padding:30px 35px;
   background:#fff;
 }
 
 .detail-bottom h3 {
   color:var(--green);
-  margin-bottom:12px;
-}
-
-.catalogue-link {
-  display:inline-block;
-  color:#92702f;
-  font-weight:700;
-  text-decoration:none;
+  font-family:Georgia,serif;
+  font-size:21px;
+  font-weight:500;
   margin-bottom:15px;
 }
 
-.enquiry-button {
-  display:inline-block;
-  background:var(--green);
-  color:white;
-  padding:14px 25px;
-  border-radius:8px;
-  text-align:center;
-  text-decoration:none;
+.catalogue-link {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:#92702f;
+  font-size:14px;
   font-weight:700;
-  margin-top:15px;
+  text-decoration:none;
+  margin-bottom:12px;
+  padding:11px 15px;
+  border:1px solid rgba(217,182,107,.5);
+  border-radius:8px;
+  transition:.2s;
 }
 
-.enquiry-button:hover {background:#285238;}
+.catalogue-link:hover {
+  background:#faf5e8;
+  border-color:var(--gold);
+}
+
+.catalogue-unavailable {
+  color:#818a80;
+  font-size:13px;
+  margin-bottom:10px;
+}
+
+.enquiry-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  background:linear-gradient(135deg,#173a26,#102719);
+  color:white;
+  padding:14px 26px;
+  border:1px solid rgba(217,182,107,.5);
+  border-radius:9px;
+  text-align:center;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:700;
+  margin-top:17px;
+  transition:.25s;
+}
+
+.enquiry-button:hover {
+  background:linear-gradient(135deg,#285238,#193b29);
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(16,39,25,.16);
+}
+
+/* MESSAGE STATES */
 
 .message-box {
   text-align:center;
   padding:40px 20px;
   background:white;
-  border:1px solid #e7dfcf;
-  border-radius:12px;
+  border:1px solid var(--border);
+  border-radius:13px;
   color:#69746b;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.category-dropdown .message-box {
+  background:transparent;
+  border:0;
+  color:#eee7d9;
+  padding:20px 10px;
+}
+
+.message-icon {
+  display:block;
+  font-size:30px;
+  margin-bottom:10px;
+}
+
+/* FOOTER */
+
+.site-footer {
+  background:#0d2115;
+  border-top:1px solid rgba(217,182,107,.3);
+}
+
+.site-footer .brand {
+  color:var(--gold);
+}
+
+.footer-tag {
+  color:#c8d0c6;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+  .detail-top {
+    grid-template-columns:1fr;
+  }
+
+  .gallery {
+    padding:22px;
+  }
+
+  .main-image {
+    height:350px;
+  }
+
+  .detail-info {
+    padding:28px;
+  }
 }
 
 @media(max-width:750px) {
-  .page-hero h1 {font-size:31px;}
-  .catalogue {padding:30px 14px 55px;}
-  .detail-top {grid-template-columns:1fr;}
-  .main-image {height:280px;}
-  .detail-info {padding:23px;}
-  .detail-info h2 {font-size:23px;}
-  .gallery {padding:15px;}
-  .detail-bottom {padding:20px;}
+  .page-hero {
+    padding:55px 18px 60px;
+  }
+
+  .catalogue {
+    padding:35px 15px 60px;
+  }
+
+  .welcome-panel {
+    padding:40px 20px;
+  }
+
+  .welcome-panel h2 {
+    font-size:25px;
+  }
+
+  .product-grid {
+    grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+    gap:13px;
+  }
+
+  .product-card img,
+  .image-placeholder {
+    height:165px;
+  }
+
+  .product-card-info {
+    padding:14px;
+  }
+
+  .product-card-info h3 {
+    font-size:16px;
+  }
+
+  .product-card-info p {
+    font-size:12px;
+  }
 
   .category-dropdown {
     left:auto;
-    right:-80px;
+    right:-65px;
     transform:none;
-    width:min(290px,85vw);
+    width:min(320px,85vw);
   }
 
-  .main-nav {gap:12px;}
+  .category-dropdown.open {
+    animation:dropdownMobile .22s ease;
+  }
+
+  @keyframes dropdownMobile {
+    from {
+      opacity:0;
+      transform:translateY(-8px);
+    }
+    to {
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .main-nav {
+    gap:12px;
+  }
+
+  .main-image {
+    height:280px;
+  }
+
+  .gallery {
+    padding:15px;
+  }
+
+  .detail-info {
+    padding:23px;
+  }
+
+  .detail-info h2 {
+    font-size:25px;
+  }
+
+  .detail-bottom {
+    padding:23px;
+  }
+
+  .detail-specs strong {
+    min-width:125px;
+  }
+}
+
+@media(max-width:380px) {
+  .product-grid {
+    grid-template-columns:1fr;
+  }
+
+  .product-card img,
+  .image-placeholder {
+    height:210px;
+  }
+
+  .category-dropdown {
+    right:-90px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+  }
 }
 </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
+
 <header class="site-header">
   <div class="nav-wrap">
+
     <div class="logo">
       <span class="brand">AMORA</span>
       <span class="tagline">INDIAN TEA EXPORTS</span>
@@ -311,9 +786,20 @@ body {background:var(--cream);}
       <a href="index.html">Home</a>
 
       <div class="nav-category-wrap">
-        <a href="products.html" class="active" id="teaProductsToggle"
-           aria-expanded="false">Tea Products</a>
-        <div class="category-dropdown" id="categoryDropdown">
+        <button
+          type="button"
+          class="nav-products-trigger active"
+          id="teaProductsToggle"
+          aria-expanded="false"
+          aria-controls="categoryDropdown">
+          Tea Products
+          <span class="nav-arrow">⌄</span>
+        </button>
+
+        <div
+          class="category-dropdown"
+          id="categoryDropdown"
+          aria-label="Tea product categories">
           <div class="message-box">Loading categories...</div>
         </div>
       </div>
@@ -323,106 +809,195 @@ body {background:var(--cream);}
       <a href="contact.html">Contact Us</a>
     </nav>
 
-    <a class="whatsapp-btn" href="https://wa.me/919355687806"
-       target="_blank" rel="noopener">💬 WhatsApp Us</a>
+    <a
+      class="whatsapp-btn"
+      href="https://wa.me/919355687806"
+      target="_blank"
+      rel="noopener">
+      💬 WhatsApp Us
+    </a>
+
   </div>
 </header>
 
+<!-- HERO -->
+
 <section class="page-hero">
+  <div class="hero-eyebrow">Discover the Finest Indian Teas</div>
   <h1>Our Tea Collection</h1>
-  <p>Explore premium Indian teas for international markets.</p>
+  <p>
+    Explore carefully selected Indian teas, crafted by nature
+    and sourced for quality-conscious markets around the world.
+  </p>
 </section>
+
+<!-- MAIN -->
 
 <main class="catalogue">
 
+  <!-- WELCOME SCREEN -->
+
   <section id="welcomeScreen">
+
     <div class="section-heading">
       <h2>Explore Our Tea Products</h2>
-      <p>Click on Tea Products above to browse available categories.</p>
+      <div class="heading-line"></div>
+      <p>
+        Discover our range of Indian teas and explore products
+        available for international buyers.
+      </p>
     </div>
+
+    <div class="welcome-panel">
+      <div class="welcome-icon">🍃</div>
+      <h2>Discover the World of Indian Tea</h2>
+      <p>
+        From the rich character of Assam to the delicate aroma
+        of Darjeeling, explore our collection of Indian teas.
+        Select <strong>Tea Products</strong> above to browse
+        available categories.
+      </p>
+    </div>
+
   </section>
+
+  <!-- PRODUCT LIST SCREEN -->
 
   <section id="productScreen">
-    <button class="back-button" id="backCategories">← All Categories</button>
+
+    <button class="back-button" id="backCategories">
+      ← All Categories
+    </button>
+
     <div class="section-heading">
       <h2 id="selectedCategoryTitle">Tea Products</h2>
+      <div class="heading-line"></div>
       <p>Explore products available in this category.</p>
     </div>
+
     <div id="productList"></div>
+
   </section>
 
+  <!-- PRODUCT DETAIL SCREEN -->
+
   <section id="productDetail">
-    <button class="back-button" id="backProducts">← Back to Products</button>
+
+    <button class="back-button" id="backProducts">
+      ← Back to Products
+    </button>
+
     <div id="detailContent"></div>
+
   </section>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer class="site-footer">
   <div class="container footer-wrap">
+
     <div class="logo">
       <span class="brand" style="font-size:20px;">AMORA</span>
     </div>
+
     <div class="footer-links">
       <a href="index.html">Home</a>
       <a href="products.html">Tea Products</a>
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact Us</a>
     </div>
-    <div class="footer-tag">A Taste of India, A Connection to the World.</div>
+
+    <div class="footer-tag">
+      A Taste of India, A Connection to the World.
+    </div>
+
   </div>
 </footer>
 
 <script>
+/* ELEMENTS */
+
 const dropdown = document.getElementById('categoryDropdown');
 const toggle = document.getElementById('teaProductsToggle');
+
 const welcomeScreen = document.getElementById('welcomeScreen');
 const productScreen = document.getElementById('productScreen');
 const productDetail = document.getElementById('productDetail');
+
 const productList = document.getElementById('productList');
 const detailContent = document.getElementById('detailContent');
 
 let currentCategory = '';
 let currentProducts = [];
+let categoryRequestNumber = 0;
 
-function makeText(tag,className,value) {
+
+/* BASIC HELPERS */
+
+function makeText(tag, className, value) {
   const el = document.createElement(tag);
-  if (className) el.className = className;
+
+  if (className) {
+    el.className = className;
+  }
+
   el.textContent = value || '';
+
   return el;
 }
 
-function makeImage(url,alt,className) {
+
+function makeImage(url, alt, className) {
+
   if (url) {
     const img = document.createElement('img');
+
     img.className = className || '';
     img.src = url;
     img.alt = alt || 'Tea product';
+    img.loading = 'lazy';
 
     img.onerror = () => {
-      img.replaceWith(makeText('div','image-placeholder','🍃'));
+      img.replaceWith(
+        makeText('div', 'image-placeholder', '🍃')
+      );
     };
 
     return img;
   }
 
-  return makeText('div','image-placeholder','🍃');
+  return makeText('div', 'image-placeholder', '🍃');
 }
+
 
 function getProductName(product) {
   return product.product_name || product.name || 'Tea Product';
 }
 
+
 function getProductImages(product) {
+
   let images = [];
 
   if (Array.isArray(product.image_urls)) {
     images = product.image_urls;
+
   } else if (typeof product.image_urls === 'string') {
+
     try {
-      images = JSON.parse(product.image_urls);
-    } catch (e) {
-      images = [];
+      const parsed = JSON.parse(product.image_urls);
+
+      if (Array.isArray(parsed)) {
+        images = parsed;
+      }
+
+    } catch (error) {
+      images = product.image_urls
+        .split(',')
+        .map(url => url.trim())
+        .filter(Boolean);
     }
   }
 
@@ -434,53 +1009,130 @@ function getProductImages(product) {
   return [...new Set(allImages)];
 }
 
+
 function showScreen(screen) {
-  welcomeScreen.style.display = screen === 'welcome' ? 'block' : 'none';
-  productScreen.style.display = screen === 'products' ? 'block' : 'none';
-  productDetail.style.display = screen === 'detail' ? 'block' : 'none';
+
+  welcomeScreen.style.display =
+    screen === 'welcome' ? 'block' : 'none';
+
+  productScreen.style.display =
+    screen === 'products' ? 'block' : 'none';
+
+  productDetail.style.display =
+    screen === 'detail' ? 'block' : 'none';
 }
+
+
+function scrollToTop() {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+
+
+/* DROPDOWN */
 
 function closeDropdown() {
+
   dropdown.classList.remove('open');
-  toggle.setAttribute('aria-expanded','false');
+
+  toggle.setAttribute('aria-expanded', 'false');
 }
 
-async function loadCategoryProducts(category) {
-  const response = await fetch(
-    '/api/products?category=' + encodeURIComponent(category)
-  );
 
-  if (!response.ok) throw new Error('Could not load category products');
+function openDropdown() {
 
-  const result = await response.json();
-  return result.products || [];
+  dropdown.classList.add('open');
+
+  toggle.setAttribute('aria-expanded', 'true');
 }
 
-/* LOAD AVAILABLE CATEGORIES */
+
+toggle.addEventListener('click', event => {
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  const isOpen = dropdown.classList.contains('open');
+
+  if (isOpen) {
+    closeDropdown();
+  } else {
+    openDropdown();
+  }
+});
+
+
+dropdown.addEventListener('click', event => {
+  event.stopPropagation();
+});
+
+
+document.addEventListener('click', event => {
+
+  if (!event.target.closest('.nav-category-wrap')) {
+    closeDropdown();
+  }
+});
+
+
+document.addEventListener('keydown', event => {
+
+  if (event.key === 'Escape') {
+    closeDropdown();
+    toggle.focus();
+  }
+});
+
+
+/* LOAD CATEGORIES FROM BACKEND */
 
 async function loadCategories() {
+
   try {
+
     const response = await fetch('/api/products/categories');
-    if (!response.ok) throw new Error('Could not load categories');
+
+    if (!response.ok) {
+      throw new Error('Could not load categories');
+    }
 
     const result = await response.json();
-    const categories = result.categories || [];
+
+    const categories = Array.isArray(result.categories)
+      ? result.categories
+      : [];
 
     dropdown.replaceChildren();
 
     if (!categories.length) {
-      dropdown.appendChild(makeText(
-        'div','message-box','No active categories available.'
-      ));
+
+      dropdown.appendChild(
+        makeText(
+          'div',
+          'message-box',
+          'No active categories available.'
+        )
+      );
+
       return;
     }
 
     categories.forEach(category => {
-      const button = makeText('button','category-option',category);
+
+      const button = makeText(
+        'button',
+        'category-option',
+        category
+      );
+
       button.type = 'button';
 
-      button.addEventListener('click',() => {
+      button.addEventListener('click', () => {
+
         closeDropdown();
+
         openCategory(category);
       });
 
@@ -488,90 +1140,174 @@ async function loadCategories() {
     });
 
   } catch (error) {
-    console.error(error);
+
+    console.error('Category loading error:', error);
+
     dropdown.replaceChildren();
-    dropdown.appendChild(makeText(
-      'div','message-box','Categories could not be loaded. Refresh the page.'
-    ));
+
+    dropdown.appendChild(
+      makeText(
+        'div',
+        'message-box',
+        'Categories could not be loaded. Please refresh the page.'
+      )
+    );
   }
 }
 
-/* TEA PRODUCTS NAVIGATION DROPDOWN */
 
-toggle.addEventListener('click',event => {
-  event.preventDefault();
+/* LOAD PRODUCTS FOR SELECTED CATEGORY */
 
-  const isOpen = dropdown.classList.toggle('open');
-  toggle.setAttribute('aria-expanded',String(isOpen));
-});
+async function loadCategoryProducts(category) {
 
-document.addEventListener('click',event => {
-  if (!event.target.closest('.nav-category-wrap')) {
-    closeDropdown();
+  const response = await fetch(
+    '/api/products?category=' + encodeURIComponent(category)
+  );
+
+  if (!response.ok) {
+    throw new Error('Could not load category products');
   }
-});
 
-/* OPEN CATEGORY AND SHOW PRODUCTS */
+  const result = await response.json();
+
+  return Array.isArray(result.products)
+    ? result.products
+    : [];
+}
+
+
+/* OPEN CATEGORY */
 
 async function openCategory(category) {
+
+  const requestNumber = ++categoryRequestNumber;
+
   currentCategory = category;
+
   showScreen('products');
 
-  document.getElementById('selectedCategoryTitle').textContent = category;
+  document.getElementById('selectedCategoryTitle').textContent =
+    category;
 
   productList.replaceChildren();
-  productList.appendChild(makeText(
-    'div','message-box','Loading products...'
-  ));
 
-  window.scrollTo({top:0,behavior:'smooth'});
+  productList.appendChild(
+    makeText('div', 'message-box', 'Loading products...')
+  );
+
+  scrollToTop();
 
   try {
+
     const products = await loadCategoryProducts(category);
+
+    if (requestNumber !== categoryRequestNumber) {
+      return;
+    }
+
     currentProducts = products;
 
     productList.replaceChildren();
 
     if (!products.length) {
-      productList.appendChild(makeText(
-        'div','message-box','No products listed in this category yet.'
-      ));
+
+      const message = document.createElement('div');
+      message.className = 'message-box';
+
+      message.appendChild(
+        makeText('span', 'message-icon', '🍃')
+      );
+
+      message.appendChild(
+        makeText(
+          'div',
+          '',
+          'No products listed in this category yet.'
+        )
+      );
+
+      productList.appendChild(message);
+
       return;
     }
 
     const grid = document.createElement('div');
+
     grid.className = 'product-grid';
 
     products.forEach(product => {
+
       const card = document.createElement('article');
+
       card.className = 'product-card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute(
+        'aria-label',
+        'View ' + getProductName(product)
+      );
+
+      const imageWrap = document.createElement('div');
+      imageWrap.className = 'product-image-wrap';
 
       const images = getProductImages(product);
 
-      card.appendChild(makeImage(
-        images[0] || '',
-        getProductName(product),
-        ''
-      ));
+      imageWrap.appendChild(
+        makeImage(
+          images[0] || '',
+          getProductName(product),
+          ''
+        )
+      );
+
+      card.appendChild(imageWrap);
 
       const info = document.createElement('div');
+
       info.className = 'product-card-info';
 
-      info.appendChild(makeText('small','',category));
-      info.appendChild(makeText('h3','',getProductName(product)));
+      info.appendChild(
+        makeText('small', '', product.category || category)
+      );
+
+      info.appendChild(
+        makeText('h3', '', getProductName(product))
+      );
 
       if (product.origin) {
-        info.appendChild(makeText(
-          'p','','Origin: ' + product.origin
-        ));
+
+        info.appendChild(
+          makeText(
+            'p',
+            '',
+            'Origin: ' + product.origin
+          )
+        );
       }
 
-      info.appendChild(makeText(
-        'div','view-details','View Product Details →'
-      ));
+      info.appendChild(
+        makeText(
+          'div',
+          'view-details',
+          'View Product Details →'
+        )
+      );
 
       card.appendChild(info);
-      card.addEventListener('click',() => showProduct(product));
+
+      card.addEventListener('click', () => {
+        showProduct(product);
+      });
+
+      card.addEventListener('keydown', event => {
+
+        if (event.key === 'Enter' || event.key === ' ') {
+
+          event.preventDefault();
+
+          showProduct(product);
+        }
+      });
 
       grid.appendChild(card);
     });
@@ -579,30 +1315,49 @@ async function openCategory(category) {
     productList.appendChild(grid);
 
   } catch (error) {
-    console.error(error);
+
+    if (requestNumber !== categoryRequestNumber) {
+      return;
+    }
+
+    console.error('Product loading error:', error);
+
     productList.replaceChildren();
-    productList.appendChild(makeText(
-      'div','message-box','Products could not be loaded. Please try again.'
-    ));
+
+    productList.appendChild(
+      makeText(
+        'div',
+        'message-box',
+        'Products could not be loaded. Please try again.'
+      )
+    );
   }
 }
 
-/* PRODUCT DETAIL */
+
+/* PRODUCT DETAIL PAGE */
 
 function showProduct(product) {
+
   showScreen('detail');
+
   detailContent.replaceChildren();
 
   const images = getProductImages(product);
+
   const card = document.createElement('div');
+
   card.className = 'detail-card';
 
   const top = document.createElement('div');
+
   top.className = 'detail-top';
+
 
   /* IMAGE GALLERY */
 
   const gallery = document.createElement('div');
+
   gallery.className = 'gallery';
 
   const mainImage = makeImage(
@@ -613,18 +1368,27 @@ function showProduct(product) {
 
   gallery.appendChild(mainImage);
 
+
   if (images.length > 1) {
+
     const thumbnails = document.createElement('div');
+
     thumbnails.className = 'gallery-thumbnails';
 
-    images.forEach((url,index) => {
+    images.forEach((url, index) => {
+
       const thumb = document.createElement('img');
+
       thumb.src = url;
       thumb.alt = 'Product image ' + (index + 1);
+      thumb.loading = 'lazy';
 
-      if (index === 0) thumb.classList.add('active');
+      if (index === 0) {
+        thumb.classList.add('active');
+      }
 
-      thumb.addEventListener('click',() => {
+      thumb.addEventListener('click', () => {
+
         mainImage.src = url;
 
         thumbnails.querySelectorAll('img').forEach(img => {
@@ -642,106 +1406,184 @@ function showProduct(product) {
 
   top.appendChild(gallery);
 
+
   /* PRODUCT INFORMATION */
 
   const info = document.createElement('div');
+
   info.className = 'detail-info';
 
-  info.appendChild(makeText(
-    'div','detail-category',product.category || currentCategory
-  ));
+  info.appendChild(
+    makeText(
+      'div',
+      'detail-category',
+      product.category || currentCategory
+    )
+  );
 
-  info.appendChild(makeText('h2','',getProductName(product)));
+  info.appendChild(
+    makeText('h2', '', getProductName(product))
+  );
 
   if (product.description) {
-    info.appendChild(makeText('p','',product.description));
+
+    info.appendChild(
+      makeText('p', '', product.description)
+    );
   }
+
 
   if (product.specifications) {
-    const heading = makeText('h3','','Specifications');
+
+    const heading = makeText(
+      'h3',
+      '',
+      'Product Specifications'
+    );
+
     heading.style.color = 'var(--green)';
-    heading.style.marginTop = '20px';
+    heading.style.fontFamily = 'Georgia,serif';
+    heading.style.fontWeight = '500';
+    heading.style.fontSize = '20px';
+    heading.style.marginTop = '22px';
+    heading.style.marginBottom = '12px';
 
     info.appendChild(heading);
-    info.appendChild(makeText('p','',product.specifications));
+
+    info.appendChild(
+      makeText('p', '', product.specifications)
+    );
   }
 
+
+  /* PRODUCT DETAILS */
+
   const specs = document.createElement('div');
+
   specs.className = 'detail-specs';
 
   [
-    ['Origin',product.origin],
-    ['Packaging',product.packaging],
-    ['Minimum Order Quantity',product.moq]
-  ].forEach(([label,value]) => {
-    if (!value) return;
+    ['Origin', product.origin],
+    ['Packaging', product.packaging],
+    ['Minimum Order Quantity', product.moq]
+  ].forEach(([label, value]) => {
+
+    if (value === undefined || value === null || value === '') {
+      return;
+    }
 
     const line = document.createElement('div');
+
     const strong = document.createElement('strong');
 
-    strong.textContent = label + ': ';
+    strong.textContent = label + ':';
+
     line.appendChild(strong);
-    line.appendChild(document.createTextNode(value));
+
+    line.appendChild(
+      document.createTextNode(String(value))
+    );
 
     specs.appendChild(line);
   });
 
-  if (specs.children.length) info.appendChild(specs);
+
+  if (specs.children.length) {
+    info.appendChild(specs);
+  }
 
   top.appendChild(info);
+
   card.appendChild(top);
+
 
   /* CATALOGUE AND ENQUIRY */
 
   const bottom = document.createElement('div');
+
   bottom.className = 'detail-bottom';
 
-  bottom.appendChild(makeText('h3','','Product Catalogue'));
+  bottom.appendChild(
+    makeText('h3', '', 'Product Catalogue')
+  );
+
 
   if (product.catalogue_url) {
+
     const pdfLink = document.createElement('a');
+
     pdfLink.className = 'catalogue-link';
+
     pdfLink.href = product.catalogue_url;
+
     pdfLink.target = '_blank';
-    pdfLink.rel = 'noopener';
-    pdfLink.textContent = '📄 View / Download Product Catalogue';
+
+    pdfLink.rel = 'noopener noreferrer';
+
+    pdfLink.textContent =
+      '📄 View / Download Product Catalogue';
 
     bottom.appendChild(pdfLink);
+
   } else {
-    bottom.appendChild(makeText(
-      'p','','Catalogue PDF is currently not available.'
-    ));
+
+    bottom.appendChild(
+      makeText(
+        'p',
+        'catalogue-unavailable',
+        'Catalogue PDF is currently not available.'
+      )
+    );
   }
 
+
   const enquiry = document.createElement('a');
+
   enquiry.className = 'enquiry-button';
 
   enquiry.href =
-    'buyer-portal.html?product=' + encodeURIComponent(getProductName(product)) +
-    '&category=' + encodeURIComponent(product.category || currentCategory);
+    'buyer-portal.html?product=' +
+    encodeURIComponent(getProductName(product)) +
+    '&category=' +
+    encodeURIComponent(product.category || currentCategory);
 
   enquiry.textContent = 'Enquire Now →';
 
   bottom.appendChild(enquiry);
+
   card.appendChild(bottom);
 
   detailContent.appendChild(card);
-  window.scrollTo({top:0,behavior:'smooth'});
+
+  scrollToTop();
 }
+
 
 /* BACK BUTTONS */
 
-document.getElementById('backCategories').addEventListener('click',() => {
-  showScreen('welcome');
-  dropdown.classList.add('open');
-  toggle.setAttribute('aria-expanded','true');
-  window.scrollTo({top:0,behavior:'smooth'});
-});
+document.getElementById('backCategories').addEventListener(
+  'click',
+  () => {
 
-document.getElementById('backProducts').addEventListener('click',() => {
-  showScreen('products');
-  window.scrollTo({top:0,behavior:'smooth'});
-});
+    showScreen('welcome');
+
+    openDropdown();
+
+    scrollToTop();
+  }
+);
+
+
+document.getElementById('backProducts').addEventListener(
+  'click',
+  () => {
+
+    showScreen('products');
+
+    scrollToTop();
+  }
+);
+
 
 /* START */
 
@@ -749,5 +1591,6 @@ loadCategories();
 </script>
 
 <script src="js/main.js"></script>
+
 </body>
 </html>
